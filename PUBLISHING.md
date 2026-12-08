@@ -3,10 +3,11 @@
 OpenChoice v2.0.0 is published at:
 
 - Source, v2 runtime/vision/VRAM code, builders & verified benchmark receipts (`results/v2/`): https://github.com/lutr0/openchoice (`v2.0.0`)
-- Reproducible local v2 GGUF package builders (`MIT + Apache-2.0` upstream weights):
-  - `scripts/build_local_bison_ultra.py` (`OpenChoice v2 Ultra`, 19.12 GiB `Q4_K_M` + optional Gemma-4-31B `mmproj`)
-  - `scripts/build_local_groundhog_pro.py` (`OpenChoice v2 Pro`, 16.54 GiB `Q4_K_M` + optional Gemma-4-26B `mmproj`)
-  - `scripts/export_local_compact_v2.py` (`OpenChoice v2 Compact`, 5.99 GiB `Q4_K_M` + optional Qwen3.5-9B `mmproj`)
+- Prebuilt Hugging Face v2 packages (`MIT + Apache-2.0`, verified unauthenticated with GGUF/projector SHA-256s):
+  - `OpenChoice v2 Compact`: https://huggingface.co/Lutr0/OpenChoice-v2-Compact-9B-GGUF (`4ca0ba7439debdcfe69d76b028c02db1a70bfe76`, `6.85 GiB` incl. `mmproj-F16.gguf`)
+  - `OpenChoice v2 Pro`: https://huggingface.co/Lutr0/OpenChoice-v2-Pro-26B-A4B-GGUF (`4c34e7f4f81c6ca8e91dcfea9000cdabf9c02804`, `17.65 GiB` incl. `mmproj-F16.gguf`)
+- Builder-only (`OpenChoice v2 Ultra`, 19.12 GiB `Q4_K_M` + optional Gemma-4-31B `mmproj`): `scripts/build_local_bison_ultra.py`
+- Additional local builders: `scripts/build_local_groundhog_pro.py`, `scripts/export_local_compact_v2.py`
 
 Historical OpenChoice-9B 0.2.0 artifacts remain available at:
 

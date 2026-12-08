@@ -10,9 +10,9 @@ All measured scores below are on the **frozen legacy `JevBench-231` public v1.2 
 
 | Package / Variant | Upstream Base & License | Footprint (GGUF) | Hardware Profile | Legacy `JevBench-231` (`bb05a33`) | Receipt |
 |---|---|---|---|---:|---|
-| **`OpenChoice v2 Ultra`** *(on-demand builder)* | `baselabs/bison-1` (60L Gemma-4-31B dense; MIT + Apache-2.0) | `19.12 GiB` `Q4_K_M` (`Q8_0` IO) | 24+ GB GPU or 32+ GB CPU RAM | **`95.24%` (`220/231` `fast2`)** / **`94.37%` (`218/231` `none`)** | [summary](results/v2/bison1_q4_auto_nc_merged_231_summary.json), [ledger](results/v2/bison1_q4_auto_nc_231_merged_ledger.jsonl) |
-| **`OpenChoice v2 Pro`** | `baselabs/groundhog-1` (30L Gemma-4-26B-A4B MoE; MIT + Apache-2.0) | `16.54 GiB` `Q4_K_M` (`25.75 GiB` `Q8_0`) | CPU (24–32 GB RAM) or **`< 4 GiB` VRAM GPU** (`--cpu-moe vram4g`: live `4,075 MiB = 3.98 GiB` in `Q8_0`, est. `2,385 MiB = 2.33 GiB` in `Q4_K_M`) | **`91.34%` (`211/231` `Q8_0` `auto_nc+fast2`)** / **`90.48%` (`209/231` `Q4_K_M` CPU)** | [Q8 replay](results/v2/groundhog1_q8_cuda_auto_nc_replay.json), [Q4 CPU](results/v2/groundhog1_q4_cpu_jevbench231_receipt.json) |
-| **`OpenChoice v2 Compact`** | `baselabs/elephant-1` (Qwen3.5-9B; MIT + Apache-2.0) + Path A LoRA (synthetic, Apache-2.0) | `5.99 GiB` `Q4_K_M` + `876 MiB` `mmproj` | 16 GB CPU-only laptop (`7.49 GiB` peak RSS) | **`87.45%` (`202/231` `Q4_K_M` CPU)** / `90.04%` (`208/231` LLM.int8 `block_nc`) | [Q4 CPU](results/v2/compact_v2_q4_cpu_jevbench231_receipt.json), [2×2 matrix](results/v2/compact_v2_path_a_block_nc_receipt.json) |
+| **`OpenChoice v2 Ultra`** *(builder-only)* | `baselabs/bison-1` (60L Gemma-4-31B dense; MIT + Apache-2.0) | `19.12 GiB` `Q4_K_M` (`Q8_0` IO) | 24+ GB GPU or 32+ GB CPU RAM | **`95.24%` (`220/231` `fast2`)** / **`94.37%` (`218/231` `none`)** | [summary](results/v2/bison1_q4_auto_nc_merged_231_summary.json), [ledger](results/v2/bison1_q4_auto_nc_231_merged_ledger.jsonl) |
+| **`OpenChoice v2 Pro`** ([HF](https://huggingface.co/Lutr0/OpenChoice-v2-Pro-26B-A4B-GGUF)) | `baselabs/groundhog-1` (30L Gemma-4-26B-A4B MoE; MIT + Apache-2.0) | `16.54 GiB` `Q4_K_M` + `1.11 GiB` `mmproj` (`25.75 GiB` `Q8_0`) | CPU (24–32 GB RAM) or **`< 4 GiB` VRAM GPU** (`--cpu-moe vram4g`: live `4,075 MiB = 3.98 GiB` in `Q8_0`, est. `2,385 MiB = 2.33 GiB` in `Q4_K_M`) | **`91.34%` (`211/231` `Q8_0` `auto_nc+fast2`)** / **`90.48%` (`209/231` `Q4_K_M` CPU)** | [Q8 replay](results/v2/groundhog1_q8_cuda_auto_nc_replay.json), [Q4 CPU](results/v2/groundhog1_q4_cpu_jevbench231_receipt.json) |
+| **`OpenChoice v2 Compact`** ([HF](https://huggingface.co/Lutr0/OpenChoice-v2-Compact-9B-GGUF)) | `baselabs/elephant-1` (Qwen3.5-9B; MIT + Apache-2.0) + Path A LoRA (synthetic, Apache-2.0) | `5.99 GiB` `Q4_K_M` + `876 MiB` `mmproj` | 16 GB CPU-only laptop (`7.49 GiB` peak RSS) | **`87.45%` (`202/231` `Q4_K_M` CPU)** / `90.04%` (`208/231` LLM.int8 `block_nc`) | [Q4 CPU](results/v2/compact_v2_q4_cpu_jevbench231_receipt.json), [2×2 matrix](results/v2/compact_v2_path_a_block_nc_receipt.json) |
 | **`Qwen4-35B-A3B`** *(zero-shot base)* | `Qwen/Qwen4-35B-A3B` (`ggml-org` GGUF; Apache-2.0) | `30.63 GiB` `Q4_K_M` + `586 MiB` `mmproj` | CPU (32 GB RAM) or **`< 4 GiB` VRAM GPU** (live **`3,863 MiB = 3.77 GiB`** text VRAM under `--cpu-moe vram4g`) | **`86.15%` (`199/231` `Q4_K_M` CPU, zero-shot)** | [Q4 CPU](results/v2/qwen4_35b_q4_cpu_jevbench231_receipt.json), [VRAM proof](results/v2/qwen4_35b_q4_cuda_vram4g_proof.json) |
 | *Reference:* `gemini-decision-1` *(cloud)* | Google hosted API (`$345/1M`) | Hosted | Cloud | `92.21%` (`213/231`, published) | Published primary |
 | *Reference:* `jev-1.13.0` *(cloud)* | TypeSafe hosted API | Hosted | Cloud | `86.58%` (`200/231`, published) | Published primary |
@@ -48,37 +48,36 @@ cd openchoice
 bash scripts/build_llamacpp.sh cpu
 ```
 
-Build or download a verified local package:
+Download a prebuilt v2 package from Hugging Face (or build Ultra on demand):
 
 ```sh
-# Option A: OpenChoice v2 Ultra (baselabs/bison-1 31B dense Q4_K_M, 19.12 GiB; 32+ GB RAM / 24+ GB GPU)
+# Option A: OpenChoice v2 Compact (9B Q4_K_M + mmproj, 6.85 GiB; 16 GB CPU laptop)
+uv run hf download Lutr0/OpenChoice-v2-Compact-9B-GGUF --local-dir models/openchoice-v2-compact-Q4_K_M
+
+# Option B: OpenChoice v2 Pro (26B-A4B MoE Q4_K_M + mmproj, 17.65 GiB; CPU or <4 GiB VRAM GPU)
+uv run hf download Lutr0/OpenChoice-v2-Pro-26B-A4B-GGUF --local-dir models/openchoice-v2-pro-groundhog1-Q4_K_M
+
+# Option C: Build OpenChoice v2 Ultra locally (baselabs/bison-1 31B dense Q4_K_M, 19.12 GiB; builder-only)
 uv run python scripts/build_local_bison_ultra.py --with-vision
-
-# Option B: OpenChoice v2 Pro (baselabs/groundhog-1 26B-A4B MoE Q4_K_M, 16.54 GiB; CPU or <4 GiB VRAM GPU)
-uv run python scripts/build_local_groundhog_pro.py
-uv run python scripts/attach_vision_projector.py --model models/openchoice-v2-pro-groundhog1-Q4_K_M --preset gemma4-26b
-
-# Option C: OpenChoice-9B v0.2.0 prebuilt GGUF package from Hugging Face (~6.0 GiB; 16 GB laptop)
-uv run hf download lutr0/OpenChoice-9B --local-dir ./OpenChoice-9B-GGUF
 ```
 
 Serve locally:
 
 ```sh
-# Ultra (32+ GB CPU or 24+ GB GPU)
+# Compact v2 on any 16 GB CPU-only laptop (text + multimodal HTTP /v1/systemone)
 uv run python -m openchoice.server \
-  --model models/openchoice-v2-ultra-bison1-Q4_K_M \
-  --symmetry fast2 --max-context 8192 --kv-q8 --gpu auto --port 8768
+  --model models/openchoice-v2-compact-Q4_K_M \
+  --gpu off --symmetry fast2 --threads 4 --port 8768
 
 # Pro or Qwen4-35B-A3B under < 4 GiB consumer GPU VRAM (text)
 uv run python -m openchoice.server \
   --model models/openchoice-v2-pro-groundhog1-Q4_K_M \
   --gpu force --cpu-moe vram4g --kv-q8 --max-context 8192 --threads 4 --port 8768
 
-# CPU-only laptop serving (Compact v2 or v0.2.0)
+# Ultra (32+ GB CPU or 24+ GB GPU, after building locally)
 uv run python -m openchoice.server \
-  --model ./OpenChoice-9B-GGUF \
-  --gpu off --threads 4 --port 8768
+  --model models/openchoice-v2-ultra-bison1-Q4_K_M \
+  --symmetry fast2 --max-context 8192 --kv-q8 --gpu auto --port 8768
 ```
 
 ### 2. Send a Decision (Text or Multimodal Vision)
