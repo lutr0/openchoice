@@ -125,7 +125,6 @@ def load_data(path, *, seed=42, dev_fraction=0.2, require_split=True):
 
 
 def inspect_data(examples, processor):
-    from PIL import Image
     counts = defaultdict(Counter)
     max_tokens = 0
     errors = []
@@ -135,9 +134,12 @@ def inspect_data(examples, processor):
         options = [o["text"] for o in row.get("options", [])]
         candidates = [options] if row["primitive"] == "choice" else ([[o] for o in options] if row["primitive"] == "score" else [[]])
         images = []
-        for asset in row.get("assets", []):
-            with Image.open(e.root / asset["path"]) as image:
-                images.append(image.convert("RGB"))
+        assets = row.get("assets", [])
+        if assets:
+            from PIL import Image
+            for asset in assets:
+                with Image.open(e.root / asset["path"]) as image:
+                    images.append(image.convert("RGB"))
         decision_tokens = 0
         for candidate in candidates:
             prompt, _ = render_decision_prompt(processor, row, candidate, row["primitive"] == "choice")

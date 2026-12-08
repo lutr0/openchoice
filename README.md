@@ -1,203 +1,195 @@
-# OpenChoice-9B
+# OpenChoice v2
 
-**CPU-first multimodal System-One-compatible decisions: no GPU required.** About **5.8 GiB of serving weights**, **6–7 GiB RAM**, optional GPU offload, and a built-in **LoRA → GGUF** fine-tuning kit (tested on a 24 GB GPU).
+**Local CPU-first and `< 4 GiB` VRAM multimodal decision serving: probabilities, not generated prose.** OpenChoice v2 serves TypeSafe SDK 0.6-compatible `POST /v1/systemone` decisions — **Choice** (1–255 options), **Score** (1–52 ordered levels, categorical single-forward or independent), and **Noul** (scalar `P(true)`) — over pinned, patched `llama.cpp` GGUF models with optional **`--cpu-moe vram4g`** consumer GPU offload and native **HTTP + Python multimodal vision** (`images` via `libmtmd`).
 
-OpenChoice-9B is Qwen/Qwen3.5-9B plus a rank-16 LoRA decision adapter, merged into **GGUF Q4_K_M**. It returns probabilities, not generated answer text: **Choice** (1–26 options), **Score** (1–10 ordered levels), and **Noul** (probability a statement is true). The HTTP service implements the TypeSafe SDK 0.6-compatible `POST /v1/systemone` format. This is an independent project, not Jev or a TypeSafe product.
+This is an independent Apache-2.0 project, not Jev or a TypeSafe product. Source, runtime, and upstream model weights have separate licenses; see [NOTICE](NOTICE) and [License and attribution](#license-and-attribution).
 
-The text GGUF is **5.24 GiB** (5.63 decimal GB), with a **595 MiB vision projector**. Together they are about **5.8 GiB**; the complete download is about **6.0 GiB** including the tokenizer and retained training adapter. It is a 9B-parameter model. Source, runtime, and model-package licensing are separate; see [License and attribution](#license-and-attribution) before redistributing weights.
+## Verified OpenChoice v2 Model Lineup
 
-![OpenChoice CPU-first deployment and customization](assets/openchoice-scoreboard.png)
+All measured scores below are on the **frozen legacy `JevBench-231` public v1.2 tasks (`bb05a33`)** with `0` errors; see [RESULTS.md](RESULTS.md) for full receipts, SHA-256 ledgers, Wilson 95% CIs, and caveats.
 
-## What OpenChoice is built for, and when to use something else
+| Package / Variant | Upstream Base & License | Footprint (GGUF) | Hardware Profile | Legacy `JevBench-231` (`bb05a33`) | Receipt |
+|---|---|---|---|---:|---|
+| **`OpenChoice v2 Ultra`** *(on-demand builder)* | `baselabs/bison-1` (60L Gemma-4-31B dense; MIT + Apache-2.0) | `19.12 GiB` `Q4_K_M` (`Q8_0` IO) | 24+ GB GPU or 32+ GB CPU RAM | **`95.24%` (`220/231` `fast2`)** / **`94.37%` (`218/231` `none`)** | [summary](results/v2/bison1_q4_auto_nc_merged_231_summary.json), [ledger](results/v2/bison1_q4_auto_nc_231_merged_ledger.jsonl) |
+| **`OpenChoice v2 Pro`** | `baselabs/groundhog-1` (30L Gemma-4-26B-A4B MoE; MIT + Apache-2.0) | `16.54 GiB` `Q4_K_M` (`25.75 GiB` `Q8_0`) | CPU (24–32 GB RAM) or **`< 4 GiB` VRAM GPU** (`--cpu-moe vram4g`: live `4,075 MiB = 3.98 GiB` in `Q8_0`, est. `2,385 MiB = 2.33 GiB` in `Q4_K_M`) | **`91.34%` (`211/231` `Q8_0` `auto_nc+fast2`)** / **`90.48%` (`209/231` `Q4_K_M` CPU)** | [Q8 replay](results/v2/groundhog1_q8_cuda_auto_nc_replay.json), [Q4 CPU](results/v2/groundhog1_q4_cpu_jevbench231_receipt.json) |
+| **`OpenChoice v2 Compact`** | `baselabs/elephant-1` (Qwen3.5-9B; MIT + Apache-2.0) + Path A LoRA (synthetic, Apache-2.0) | `5.99 GiB` `Q4_K_M` + `876 MiB` `mmproj` | 16 GB CPU-only laptop (`7.49 GiB` peak RSS) | **`87.45%` (`202/231` `Q4_K_M` CPU)** / `90.04%` (`208/231` LLM.int8 `block_nc`) | [Q4 CPU](results/v2/compact_v2_q4_cpu_jevbench231_receipt.json), [2×2 matrix](results/v2/compact_v2_path_a_block_nc_receipt.json) |
+| **`Qwen4-35B-A3B`** *(zero-shot base)* | `Qwen/Qwen4-35B-A3B` (`ggml-org` GGUF; Apache-2.0) | `30.63 GiB` `Q4_K_M` + `586 MiB` `mmproj` | CPU (32 GB RAM) or **`< 4 GiB` VRAM GPU** (live **`3,863 MiB = 3.77 GiB`** text VRAM under `--cpu-moe vram4g`) | **`86.15%` (`199/231` `Q4_K_M` CPU, zero-shot)** | [Q4 CPU](results/v2/qwen4_35b_q4_cpu_jevbench231_receipt.json), [VRAM proof](results/v2/qwen4_35b_q4_cuda_vram4g_proof.json) |
+| *Reference:* `gemini-decision-1` *(cloud)* | Google hosted API (`$345/1M`) | Hosted | Cloud | `92.21%` (`213/231`, published) | Published primary |
+| *Reference:* `jev-1.13.0` *(cloud)* | TypeSafe hosted API | Hosted | Cloud | `86.58%` (`200/231`, published) | Published primary |
+| *Reference:* `OpenChoice-9B v0.2.0` *(prior)* | `lutr0/OpenChoice-9B` (9B `Q4_K_M`) | `5.24 GiB` + `595 MiB` `mmproj` | 16 GB CPU laptop | `81.39%` (`188/231`, measured CPU) | [v0.2.0 receipt](results/gguf-jevbench.json) |
 
-Official JevBench v1.5.1 results for OpenChoice are pending, so this is not a quality ranking. The first three rows are what OpenChoice is designed and optimized for; we'll publish benchmark results for them as they come in. The rest are cases where another model is the better fit today.
+> **Important statistical, version, and provenance boundaries:**
+> - `OpenChoice v2 Ultra` (`220/231` `fast2`, Wilson 95% CI `[91.68%, 97.32%]`; `218/231` `none`, CI `[90.61%, 96.68%]`) leads `gemini-decision-1` (`213/231 = 92.21%`) by **`+7` / `+5` items as a verified point estimate** on legacy `JevBench-231` (`bb05a33`). Because Google has not published per-item predictions, paired McNemar testing is unavailable and the single-sample Wilson CIs overlap `92.21%`. This is **not** a sealed `JevBench v1.5.1`/`v1.6.1` composite.
+> - `OpenChoice v2 Ultra` and `Pro` are verified local `Q4_K_M`/`Q8_0` GGUF ports + `gemma4-dense-only` mask patching + `auto_nc`/`fast2` serving over Base Labs' MIT-licensed weights (`baselabs/bison-1`, `baselabs/groundhog-1`), not models trained from scratch. Base Labs' model cards state their upstream training mix included *"public benchmark sets"*, so public `JevBench-231` items cannot be certified unseen during upstream post-training.
+> - Published official Artificial Analysis Decision Index `v2.1` (`76.0` on upstream BF16/API `baselabs/bison-1` vs `66.0` on `gemini-decision-1`) is tracked separately in [RESULTS.md](RESULTS.md#artificial-analysis-decision-index-v21-official-vs-internal-replica) and is **never** mixed with our internal 6-axis AA-proxy replica scores.
 
-| Your situation | Pick | Why |
-|---|---|---|
-| Long inputs: contracts, ticket threads, agent traces, policies | **OpenChoice: design goal** | 4,096 tokens per forward and 32,768 per decision, no silent truncation; small encoders read 512–1,024 tokens by default |
-| Decisions that include an image (charts) on a machine without a GPU, via the Python engine | **OpenChoice: design goal** | The vision projector runs on CPU; most CPU-first decision models are text-only. The HTTP API is text-only, and only synthetic charts have been evaluated so far |
-| Your own labels or house rules the model can't guess | **OpenChoice: design goal** | Built-in LoRA fine-tune that exports back to the same GGUF server; the included tutorial went from 28/64 to 61/64 on held-out rows |
-| Short-text routing or tagging on any laptop, smallest footprint | Laya (one-click via [Unsloth Desktop](https://unsloth.ai/docs/models/decision-laya)) or GLiNER2.5-Decide | Far smaller: Laya ~0.6–0.8 GB weights and 4–5 GB RAM minimum per Unsloth, GLiNER2.5-Decide 340M parameters; OpenChoice needs 6–7 GiB RAM |
-| Many languages | Laya multilingual | 100+ languages; OpenChoice is English-centric |
-| Smallest GGUF with a published JevBench v1.5.1 score | JevK5 v0.3 or Plumb-4B | 2.7 GB Q4 GGUFs with official composites 71.9 / 71.6 |
-| Higher published accuracy, cloud acceptable | Jev, or Cygnet / Winnow-12B (v1.5.1 composites 72.1 / 73.7 / 73.2) | OpenChoice trails Jev on every aggregate benchmark we compared; its official v1.5.1 score is pending |
-| You need explanations or free-form output | A generative model (e.g. Winnow, which also serves chat) | OpenChoice returns probabilities only |
+---
 
-Details and sources for each alternative are in [Current alternatives](#current-alternatives-artifacts-not-a-quality-ranking).
+## What Changed in OpenChoice v2
+
+- **Exact-Logit Runtime ABI v2 (`openchoice/llamacpp_bridge.cpp` + `patches/gemma4-dense-only.patch`):** Pins `llama.cpp` `56354d960f6da37d0de1d52f3cc5254b24298423`, adds opt-in Gemma-4 dense-layer non-causal masking (`gemma4.attention.non_causal_dense=true`), supports `auto_nc` (`block_nc` up to `n_ubatch` with seamless `suffix_nc` streaming above), `fast2`/`cyclic` test-time symmetry pooling, Q8_0 KV cache (`--kv-q8`), Choice `1–255`, Score `1–52` (categorical single-forward or independent), and up to `1,000` questions per request. Existing `openchoice-gguf-v1` packages (`lutr0/OpenChoice-9B`) continue to load cleanly.
+- **`< 4 GiB` Consumer GPU MoE Offload (`oc_open_v3 --cpu-moe vram4g`):** Pins routed MoE experts (+ PLE / token embeddings) to CPU RAM while running attention, shared experts, and output projection on CUDA Tensor Cores — verified live via `nvidia-smi` at **`3,863 MiB` (`3.77 GiB`)** on 30.63 GiB `Qwen4-35B-A3B Q4_K_M` and **`4,075 MiB` (`3.98 GiB`)** on 25.75 GiB `groundhog-1 Q8_0`.
+- **Native HTTP & Python Multimodal Vision (`POST /v1/systemone` `images`):** Optional `images` field accepting base64 PNG/JPEG/WEBP data URIs or `ImageInput` objects, processed through `libmtmd` + SHA-256-verified frozen `mmproj` projectors with embedding caching, `fast2` view pooling, media placeholder injection protection, pure-stdlib image bomb guards (`<= 8192 px`, `<= 16 MP`, `<= 8 MiB` per image, `16 MiB` multimodal body cap while text-only stays `2 MiB`), strict SSRF/local-path rejection, and `0700` temp file cleanup. Verified **12/12** live counterfactual pixel flips across Qwen3.5-9B, Gemma-4-26B-A4B, and Qwen4-35B-A3B ([RESULTS.md](RESULTS.md#multimodal-vision-verification-1212-live-counterfactual-proofs)).
+- **Evaluation Harness, Ledger Replay & Colab-CU `gpugrab`:** Added `bench/` (immutable per-view logit ledgers, millisecond offline symmetry/calibration replay via `bench/replay_ledger.py`, parent-grouped sharding), `decision_training/` (Path A/B proper-loss trainers), `scripts/build_local_*.py` reproducible 1-command local builders, and `gpugrab/` (Colab Compute-Unit-first job orchestration with `allow_gce_overflow=false` by default).
+
+---
 
 ## Quickstart
 
-### Docker (CPU, Linux containers; verified on Linux/amd64)
+### 1. Native Linux (CPU or NVIDIA CUDA)
 
-Use Docker Engine on Linux or Docker Desktop with **Linux containers** on macOS/Windows. Allocate at least **12 GiB RAM to the Docker VM**; **16 GiB total system RAM is recommended**, not a tested minimum. Allow about 6.0 GiB for the model, plus image/build storage. Model: [huggingface.co/lutr0/OpenChoice-9B](https://huggingface.co/lutr0/OpenChoice-9B).
-
-The following single-line commands work in a POSIX shell or **PowerShell 7.3+**. To skip the local build, replace the first three lines with `docker pull ghcr.io/lutr0/openchoice:0.2.0-cpu` and `docker tag ghcr.io/lutr0/openchoice:0.2.0-cpu openchoice:cpu` (linux/amd64 runtime-tested; linux/arm64 smoke-tested under emulation only).
+Requirements: Linux x86-64, [uv](https://docs.astral.sh/uv/), Git, Make, and a C++17 compiler (`sudo apt-get install git build-essential` on Debian/Ubuntu; `sudo dnf install git gcc-c++ make` on Fedora).
 
 ```sh
 git clone https://github.com/lutr0/openchoice.git
 cd openchoice
+
+# Build pinned CPU runtime (or `bash scripts/build_llamacpp.sh cuda` with CUDA toolkit)
+bash scripts/build_llamacpp.sh cpu
+```
+
+Build or download a verified local package:
+
+```sh
+# Option A: OpenChoice v2 Ultra (baselabs/bison-1 31B dense Q4_K_M, 19.12 GiB; 32+ GB RAM / 24+ GB GPU)
+uv run python scripts/build_local_bison_ultra.py --with-vision
+
+# Option B: OpenChoice v2 Pro (baselabs/groundhog-1 26B-A4B MoE Q4_K_M, 16.54 GiB; CPU or <4 GiB VRAM GPU)
+uv run python scripts/build_local_groundhog_pro.py
+uv run python scripts/attach_vision_projector.py --model models/openchoice-v2-pro-groundhog1-Q4_K_M --preset gemma4-26b
+
+# Option C: OpenChoice-9B v0.2.0 prebuilt GGUF package from Hugging Face (~6.0 GiB; 16 GB laptop)
+uv run hf download lutr0/OpenChoice-9B --local-dir ./OpenChoice-9B-GGUF
+```
+
+Serve locally:
+
+```sh
+# Ultra (32+ GB CPU or 24+ GB GPU)
+uv run python -m openchoice.server \
+  --model models/openchoice-v2-ultra-bison1-Q4_K_M \
+  --symmetry fast2 --max-context 8192 --kv-q8 --gpu auto --port 8768
+
+# Pro or Qwen4-35B-A3B under < 4 GiB consumer GPU VRAM (text)
+uv run python -m openchoice.server \
+  --model models/openchoice-v2-pro-groundhog1-Q4_K_M \
+  --gpu force --cpu-moe vram4g --kv-q8 --max-context 8192 --threads 4 --port 8768
+
+# CPU-only laptop serving (Compact v2 or v0.2.0)
+uv run python -m openchoice.server \
+  --model ./OpenChoice-9B-GGUF \
+  --gpu off --threads 4 --port 8768
+```
+
+### 2. Send a Decision (Text or Multimodal Vision)
+
+```sh
+curl --fail http://127.0.0.1:8768/health
+
+# Choice + Score + Noul in one forward
+curl --fail http://127.0.0.1:8768/v1/systemone \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "openchoice-latest",
+    "state": "My card was charged twice. Please refund the duplicate payment.",
+    "questions": {
+      "topic": {
+        "type": "choice",
+        "instructions": "Classify the message.",
+        "criteria": {"billing": "Billing and refunds", "weather": "Weather forecast"}
+      },
+      "severity": {
+        "type": "score",
+        "instructions": "Rate the payment problem.",
+        "criteria": ["No payment problem", "A duplicate charge requiring a refund"]
+      },
+      "duplicate": {
+        "type": "noul",
+        "instructions": "Was the customer charged twice?"
+      }
+    }
+  }'
+```
+
+To include images over HTTP (on any package with an attached `mmproj`), pass `"images": ["data:image/png;base64,..."]` alongside `state` and `questions`:
+
+```sh
+IMG_B64=$(base64 -w0 chart.png)
+curl --fail http://127.0.0.1:8768/v1/systemone \
+  -H 'Content-Type: application/json' \
+  -d "{
+    \"model\": \"openchoice-latest\",
+    \"state\": \"Inspect the attached image.\",
+    \"images\": [\"data:image/png;base64,${IMG_B64}\"],
+    \"questions\": {
+      \"color\": {
+        \"type\": \"choice\",
+        \"instructions\": \"What is the dominant color?\",
+        \"criteria\": {\"red\": \"Red\", \"blue\": \"Blue\", \"green\": \"Green\"}
+      }
+    }
+  }"
+```
+
+Native loopback binding (`127.0.0.1`) makes `OPENCHOICE_API_KEY` optional; non-loopback binding requires `OPENCHOICE_API_KEY`. Remote URLs and local filesystem paths in HTTP `images` are rejected to prevent SSRF and local file disclosure.
+
+### 3. Docker (CPU, Linux Containers)
+
+Build a portable CPU container image (`PORTABLE=1`, `GGML_NATIVE=OFF`, no PyTorch/CUDA/compiler in runtime layer, non-root UID 10001, requires `OPENCHOICE_API_KEY`):
+
+```sh
 docker build -t openchoice:cpu .
 docker volume create openchoice-model
 docker run --rm --mount type=volume,source=openchoice-model,target=/models openchoice:cpu download lutr0/OpenChoice-9B
 docker run --rm --entrypoint python openchoice:cpu -c "import secrets; print('OPENCHOICE_API_KEY=' + secrets.token_hex(32))" > openchoice.env
-docker run -d --name openchoice --env-file openchoice.env -p 127.0.0.1:8768:8768 --mount type=volume,source=openchoice-model,target=/models,readonly openchoice:cpu
-docker logs -f openchoice
+docker run -d --name openchoice --env-file openchoice.env -p 127.0.0.1:8768:8768 \
+  --mount type=volume,source=openchoice-model,target=/models,readonly openchoice:cpu
 ```
 
-Keep `openchoice.env` private; do not commit it. Wait for “Application startup complete” (hash verification plus warmup), then press Ctrl-C to stop following logs; the container stays running. `docker inspect --format '{{.State.Health.Status}}' openchoice` should report `healthy`. Stop/remove it with `docker rm -f openchoice`; the model volume persists.
+Bind-mount any local v2 package directory (`--mount type=bind,source=/abs/path/to/pkg,target=/models,readonly`) to serve v2 packages in Docker. See [PUBLISHING.md](PUBLISHING.md) for container notes and platform verification scope.
 
-Already downloaded the package? Replace the volume mount in the serving command with `--mount "type=bind,source=/absolute/path/OpenChoice-9B-GGUF,target=/models,readonly"` (Windows: use the actual drive-qualified path). Keep the model read-only while serving. Every package file must be readable by the container user; on Linux, add `--user "$(id -u):$(id -g)"` before the image name to use your non-root host UID when files are private to you. The optional `download` command needs a writable mount and accepts Hugging Face CLI options such as `--revision`; use the same UID override for downloading into a host directory you own. On SELinux hosts a bind-mounted directory may need an appropriate container file label; a named volume avoids host-label changes.
+---
 
-The image runs as UID/GID **10001**, CPU-only at nice 10, and binds `0.0.0.0:8768` **inside** the container. It therefore **requires `OPENCHOICE_API_KEY`**, even though the published host port is loopback-only. Do not replace `127.0.0.1:8768:8768` with an all-interface mapping on an untrusted network. Append `--threads N` after the image name to limit inference CPU use (default 12). Serving installs **no PyTorch, PEFT, bitsandbytes, CUDA wheels, compiler, or CMake**. Weights are mounted, never baked into the image; only the verified local package is loaded, never the full BF16 base.
+## Fine-Tuning & Custom Decision Adaptation
 
-### Native Linux (no Docker)
-
-Requirements: Linux x86-64, [uv](https://docs.astral.sh/uv/), Git, Make and a C++17 compiler; uv supplies Python 3.12 and pinned CMake. Debian/Ubuntu: `sudo apt-get install git build-essential`; Fedora: `sudo dnf install git gcc-c++ make`. The same 16 GiB system-RAM recommendation applies.
-
-```sh
-git clone https://github.com/lutr0/openchoice.git
-cd openchoice
-bash scripts/build_llamacpp.sh
-uv run hf download lutr0/OpenChoice-9B --local-dir ./OpenChoice-9B-GGUF
-uv run python -m openchoice.server --model ./OpenChoice-9B-GGUF --port 8768
-```
-
-No separate `uv sync` step is needed. CPU is the default; no CUDA toolkit is required. The build pins llama.cpp `4364bf7232e65c34eca8d9500c5464389662de6b` and compiles the exact-logit bridge into `.runtime/`. Native builds optimize for the current CPU: do not copy them between machines. For portable Linux CPU kernels, use `PORTABLE=1 bash scripts/build_llamacpp.sh`; this is the container's build mode (`GGML_NATIVE=OFF`, dynamically selected `GGML_CPU_ALL_VARIANTS` backends). Build in the final runtime directory: the plugin search path is embedded (fixed at `/app/.runtime` in the image).
-
-### Send a decision
-
-In a second terminal in the checkout, load the container key (skip this for native serving without a key):
-
-```sh
-# POSIX shell
-. ./openchoice.env
-```
-
-```powershell
-# PowerShell 7.3+
-$env:OPENCHOICE_API_KEY = (Get-Content ./openchoice.env).Split('=', 2)[1]
-```
-
-POSIX shell example (Choice, Score and Noul in one request):
-
-```sh
-curl --fail http://127.0.0.1:8768/health
-curl --fail http://127.0.0.1:8768/v1/systemone -H "Authorization: Bearer $OPENCHOICE_API_KEY" -H 'Content-Type: application/json' -d '{"model":"openchoice-latest","state":"My card was charged twice. Please refund the duplicate payment.","questions":{"topic":{"type":"choice","instructions":"Classify the message.","criteria":{"billing":"Billing and refunds","weather":"Weather forecast"}},"severity":{"type":"score","instructions":"Rate the payment problem.","criteria":["No payment problem","A duplicate charge requiring a refund"]},"duplicate":{"type":"noul","instructions":"Was the customer charged twice?"}}}'
-```
-
-PowerShell 7.3+ uses `curl.exe` and its environment-variable syntax:
-
-```powershell
-curl.exe --fail http://127.0.0.1:8768/health
-curl.exe --fail http://127.0.0.1:8768/v1/systemone -H "Authorization: Bearer $env:OPENCHOICE_API_KEY" -H 'Content-Type: application/json' -d '{"model":"openchoice-latest","state":"My card was charged twice. Please refund the duplicate payment.","questions":{"topic":{"type":"choice","instructions":"Classify the message.","criteria":{"billing":"Billing and refunds","weather":"Weather forecast"}},"severity":{"type":"score","instructions":"Rate the payment problem.","criteria":["No payment problem","A duplicate charge requiring a refund"]},"duplicate":{"type":"noul","instructions":"Was the customer charged twice?"}}}'
-```
-
-The response contains normalized `probabilities` for Choice/Score and a scalar `noul`, not generated answer text. `GET /v1/models` lists the concrete package identity. Native loopback binding makes the key optional; non-loopback binding requires it. Do not expose this development service to an untrusted network.
-
-**Platforms and verification:** Linux/amd64 was built and run here: healthcheck, the curl above, and all **34 SDK smoke cases passed**. The image is **353 MiB** excluding weights and became healthy in **7.39 s** on the shared Ryzen desktop with warm filesystem caches. Linux/arm64 was **built and smoke-run under QEMU emulation only, not verified on Apple Silicon/native arm64 hardware**. Its 348 MiB image passed health and returned the README probabilities on both the default SVE/SME and Cortex-A76 emulated CPUs; **both full SDK runs exceeded the unchanged 180 s per-request timeout**. These emulation timings are not Apple Silicon performance measurements. macOS/Windows Docker Desktop host integration was not exercised; the native build path remains Linux-only.
-
-**Numerical portability:** the amd64 container and native build chose the same billing class, but were not bit-identical: maximum absolute probability delta **0.0012598** (about **0.126 percentage points**) on this request. The container uses portable runtime-dispatched CPU variants (selected Zen 4, GCC 14.2) rather than the host's `GGML_NATIVE=ON` build (GCC 16.2); kernel/compiler effects were not separately isolated. Do not assume native benchmark probabilities are identical in a container. Digests, exact outputs, all platform smoke results and limitations are in [results/container-verification.json](results/container-verification.json).
-
-The container is CPU-only: Docker Desktop does not provide Apple Metal acceleration, and **no CUDA container variant is provided**. Native NVIDIA offload is separate below.
-
-### Optional NVIDIA offload
-
-With a working CUDA toolkit and a compatible NVIDIA driver:
-
-```sh
-bash scripts/build_llamacpp.sh cuda
-uv run python -m openchoice.server --model ./OpenChoice-9B-GGUF --gpu auto --port 8768
-```
-
-The CPU instance remains resident. Auto mode admits a second, **four-layer** GPU instance after 60 game-free seconds and at least 4 GiB reported free VRAM (2 GiB model allowance plus 2 GiB reserve). It releases that instance at a request boundary if a Linux Steam/Wine/Proton game is detected or free VRAM drops below 1 GiB. These checks are best-effort, not a GPU reservation or a guarantee against OOM. CUDA can retain a small driver context after the offload instance is released. CPU/GPU probabilities can differ. Images always use the CPU projector and CPU model. Do not use auto mode to compete with an already-busy shared GPU.
-
-## Hardware observations
-
-These are shared-desktop measurements at 12 inference threads, not service-level guarantees. “GiB” is binary, and RSS includes mapped weights. See [RESULTS.md](RESULTS.md#gguf-runtime-and-quality) for evidence and scope.
-
-| Configuration | Storage / memory | Observed latency |
-|---|---|---|
-| Q4_K_M, CPU text | 5.24 GiB weights; about 6.10 GiB peak RSS | 1.7–3.3 s per 300–600-token Choice/Noul decision |
-| Q4_K_M + Q8_0 projector, CPU vision | Additional 595 MiB; about 6.71 GiB peak RSS | Chart Choice about 4.16 s; six-level Score about 25.74 s in the uncached lab run |
-| Optional four-layer GPU instance | About 1.9 GiB additional VRAM; CPU stays loaded; about 12.35 GiB total peak RSS | Workload-dependent; not a full-model GPU speed claim |
-
-Use `--threads N` to limit CPU contention (default 12). Score reads the evidence independently for each level; compatible 512-token prefixes and image embeddings can be reused **within one request**, never between clients. Do not infer batch throughput from single-decision times.
-
-## Vision on CPU
-
-The HTTP/SDK surface is **text and structured JSON only**. Image input is supported by the Python GGUF engine through verified local files, not through image URLs or HTTP uploads:
-
-```python
-import hashlib
-from pathlib import Path
-from openchoice.llamacpp import LlamaCppEngine
-from openchoice.native import decision_row
-from openchoice.inference import Decision
-from openchoice.server import _probabilities
-
-image = Path("chart.png")
-row = decision_row("Read the chart.", Decision(
-    "Which bar is taller?", ("The left bar", "The right bar"), "choice"
-))
-row["assets"] = [{"path": image.name, "sha256": hashlib.sha256(image.read_bytes()).hexdigest()}]
-with LlamaCppEngine("./OpenChoice-9B-GGUF") as engine:
-    prediction = engine.predict_rows([row], image.parent)
-    print(_probabilities(prediction.logits[0]))
-```
-
-The published chart-development result for **Q4_K_M + Q8_0 projector** is **49/60** (Choice 30/30, Score 19/30), not the old NF4 result of 52/60. Charts share a generator with image training rows; this does not establish broad photo recognition, OCR, or video quality.
-
-## Fine-tune on your own decisions
-
-Keep the CPU serving environment small; install training dependencies only when needed. The package retains `adapter/`, `heads.safetensors`, and `model.json` for fine-tuning. Training needs the full pinned base model and substantially more memory than inference.
+Install training dependencies only when needed (`--group train` keeps serving torch-free):
 
 ```sh
 uv run --group train python -m openchoice.finetune --help
 ```
 
-See **[FINETUNING.md](FINETUNING.md)** for data validation, training, evaluation, and export back to the exact package accepted by `--model`. Export merges the adapter, quantizes the text GGUF, includes the vision projector/processor, and writes hashes. Do not assume a fine-tuned or re-quantized artifact inherits the release benchmark scores.
+See [FINETUNING.md](FINETUNING.md) for v1 LoRA → GGUF fine-tuning, and [decision_training/](decision_training/) + [scripts/colab_t4_train_path_a.py](scripts/colab_t4_train_path_a.py) for OpenChoice v2 proper-loss / mask-adaptation training and exact FP32 safetensors LoRA merging.
 
-**Measured teaching example:** on 64 separately worded company-policy dev decisions, the same CPU GGUF runtime improved from **28/64 (43.75%)** before adaptation to **61/64 (95.31%)** after training/export; the small authored retention panel stayed 24/24. This is an **exploratory authored DEV tutorial**, not a blind benchmark or general capability claim. The BF16/Q4 top-label agreement was 63/64, yet one probability changed by 0.9983: passing the export gate does not guarantee calibration. [Recipe, failed trials, and caveats](FINETUNING.md#measured-policy-learning-outcome) · [final measurements](examples/policy-results/final-summary.json).
+---
 
-## Benchmarks and limitations
+## Verification & Tests
 
-[RESULTS.md](RESULTS.md) separates **released GGUF measurements**, **historical NF4 measurements**, and **comparator-author published scores**. They are not interchangeable: on the 200-row frozen CPU feasibility panel, GGUF achieved 178/200 versus NF4 174/200 with 96% decision agreement. Quantization, merging, and runtime arithmetic change probabilities. The small panel is not proof of an improvement.
-
-**Released GGUF, CPU-only:** SciQ **95.3% (953/1000)** and the frozen decision panel **80.25% (321/400)**, both with zero errors. Nimble public: **75.41% micro (2926/3880)** and **74.72% macro** across 13 subsets, with one interrupted-runner boundary conservatively counted wrong, no retries. The same frozen SciQ and panel previously gave CLM-v0.1-8B NF4 58.7% and 44.5%; these are cross-runtime accuracy comparisons, not speed comparisons. [Summaries, caveats, and raw outputs](RESULTS.md#gguf-release-re-benchmarks).
-
-**Official JevBench v1.5.1: pending (sealed split requires maintainer submission).** Historical runtime-specific results, including the old exposed public-task view, are quarantined in [RESULTS.md](RESULTS.md). Neither those older accuracies nor local chart-development scores are current JevBench/ImageJevBench composites. No Jev parity, best-in-class standing, or broad image-recognition quality is claimed.
-
-API limits: 2 MiB body, 64 questions, 4,096 tokens per forward and 32,768 total tokens per decision; no silent truncation. Inputs outside the limits return 422. Confidence is an uncalibrated concentration statistic, not an accuracy guarantee. Option order can change predictions. One worker serializes requests. Default `--max-queued 8` counts both waiting and running requests; excess returns 503. Disconnects cancel outstanding work between microbatches. Memory exhaustion returns 503 with `Retry-After: 30`; retry only when resources are available. Health is readiness, not a queue-latency promise.
-
-## Current alternatives: artifacts, not a quality ranking
-
-Snapshot **2026-09-29**. Competitor cells describe the linked developer cards/recipes, not local reproductions. “Not established” means unverified from those documents, not proof of absence. Sizes retain each source's GB/GiB units. The last column is the maintainer's **JevBench v1.5.1 composite**, not accuracy; it combines Intelligence, Calibration, Speed, and Cost over 904 open + 720 sealed decisions. [Published-score receipt](results/benchmarkheaven-v1.5.1.json) · [artifact evidence and card hashes](results/artifact-comparison.json).
-
-| Model / exact artifact source | Open weights | Probability decision path | `/v1/systemone` | Vision | Developer GGUF | Documented artifact | CPU documented | Fine-tune path | v1.5.1 composite |
-|---|---|---|---|---|---|---|---|---|---:|
-| **OpenChoice-9B** | Yes; rights review | Yes | **SDK 0.6 tested** | **CPU Python API** | **Q4 + projector** | **5.8 GiB serving / 6.0 GiB full** | **6–7 GiB RAM measured** | **LoRA → GGUF kit** | **Pending** |
-| [Cygnet](https://github.com/blockbrain-ai/cygnet-recipe) | Open base + recipe | Yes | Documented | Not established | Not established | 12B base; byte size unverified | Not established; GPU tested | Frozen-base recipe | 73.7 |
-| [Winnow-12B Q8](https://huggingface.co/EldanRing/Winnow-12B) | Yes | Yes; also chat | Documented | Yes | Q8 / BF16 | 11.80 GiB + 0.163 GiB projector | CPU/offload supported; GPU tested | LoRA recipe; data private | 73.2 |
-| [Jev 1.13.0](https://docs.typesafe.ai) | No; hosted | Yes | Native | Text-only | No | Hosted | Not local | No public user tuning established | 72.1 |
-| [JevK5 v0.3](https://huggingface.co/alibiserikbay/JevK5) | Yes | Yes | Documented | Text interface | [Q4/Q5/Q8](https://huggingface.co/alibiserikbay/JevK5-GGUF) | 2.71 GB Q4 | Yes | LoRA recipe + [trainer code](https://github.com/allebee/jevk5) | 71.9 |
-| [Plumb-4B](https://huggingface.co/crh225/plumb-4b) | Yes | Option probabilities | JevK5 runtime | Text interface | [Q4/Q8](https://huggingface.co/crh225/plumb-4b-GGUF) | 2.7 GB Q4 | Yes | Training repo + data | 71.6 |
-| [Jev-Omni](https://huggingface.co/akhilaaa3/Jev-Omni) | Yes | Yes | Not established | Image/audio/video | Not established | 12B; ~50 GB FP32 | Official path requires CUDA | Fine-tuned release | 71.5 |
-| [decider-4b](https://huggingface.co/Mapika/decider-4b) | Yes | Yes | Documented | Separate 2B vision model | Not established | 8.4 GB BF16 | Not documented target | Open training/runtime | 71.3 (**v2**) |
-| [Imajev-4B](https://huggingface.co/mohit67890/imajev-4b) | Yes | Yes | Documented | 0–2 images | Not established | 4B base + 487.6 MB adapter + 2.6 MB head | Plain CPU not established; Mac MLX / GPU | Detailed LoRA trainer | 70.4 |
-| [GLiNER2.5-Decide](https://huggingface.co/fastino/GLiNER2.5-Decide) | Yes | Scored classification | Not established | Text-only | Not core format | 340M parameters; byte size unverified | Yes | [Full-model + LoRA](https://fastino.ai/blog/gliner-2-5-decide-open-weight-decision-model) | No exact-artifact row |
-| [Laya](https://huggingface.co/convaiinnovations/laya) (421M English; 322M multilingual) | Yes | Yes (encoder decision head) | Documented (`laya-serve`, [Unsloth Desktop](https://unsloth.ai/docs/models/decision-laya)) | Text-only | Not core format | ~808 MB English / ~647 MB multilingual | Yes; 4–5 GB RAM minimum per Unsloth | [Fine-tuning notebook](https://github.com/NandhaKishorM/laya#fine-tuning) (free 2×T4) | 0 (Intelligence 0; English 421M checkpoint) |
-
-**Version matters:** published scores belong to each benchmark-pinned configuration, not automatically the smallest GGUF/current release shown. The current decider card is v2.1 but the benchmark row is v2. GLiNER2.5-Decide is not the older GLiNER2.5-Multi benchmark entry. Laya's row is the English 421M checkpoint evaluated in the benchmark's CPU container; its v1.5.1 composite is 0 because chance-corrected Intelligence is 0 (calibration 73.7, speed 73.9, cost 84.9). OpenChoice's official score remains **pending (sealed split requires maintainer submission)**. The choice here is a deployment/customization trade-off, not a claim to be the first, only, smallest, fastest, or best decision model.
-
-## Verification
+Run the full offline test suite (runtime ABI v2, API contract, vision guards, benchmark harness, training losses, and `gpugrab`):
 
 ```sh
-uv run --group dev python -m unittest discover -s tests -p test_api_contract.py
-uv run --group dev python scripts/check_api.py --base-url http://127.0.0.1:8768 --output api-smoke.json
+uv run --group dev python -m unittest discover -s tests -p 'test_*.py'
 ```
 
-Contract tests use a deterministic toy scorer; the live smoke exercises official TypeSafe SDK 0.6 sync/async clients, actual GGUF inference, isolation, capacity, and error handling. The output path must not already exist. Neither is a benchmark.
+Live HTTP verification helpers:
 
-## License and attribution
+```sh
+# End-to-end server check (health, determinism, Choice/Score/Noul)
+uv run --group dev python scripts/verify_local_server.py --model models/openchoice-v2-compact-Q4_K_M
 
-Code: Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Qwen base: Apache-2.0. Weights: CC-BY-SA-4.0, declared conservatively because BoolQ (CC-BY-SA-3.0) and SNLI (CC-BY-SA-4.0) are among the training sources. This declaration is not a legal determination of how source-data terms apply to derived weights. See [PUBLISHING.md](PUBLISHING.md).
+# Live counterfactual HTTP multimodal vision check (4 pixel cases)
+uv run --group dev python scripts/verify_vision_e2e.py --model models/openchoice-v2-compact-Q4_K_M
+```
+
+---
+
+## License and Attribution
+
+- **OpenChoice v2 code & `patches/gemma4-dense-only.patch`:** **Apache-2.0** ([LICENSE](LICENSE)).
+- **Inference runtime:** `ggml-org/llama.cpp@56354d960f6da37d0de1d52f3cc5254b24298423` (**MIT License**), built locally from source; no precompiled binaries are distributed in this repository.
+- **OpenChoice v2 model packages (`MIT + Apache-2.0`):**
+  - `OpenChoice v2 Ultra` (`baselabs/bison-1`) & `OpenChoice v2 Pro` (`baselabs/groundhog-1`): **Apache-2.0** upstream bases (`google/gemma-4-31B-it`, `google/gemma-4-26B-A4B-it`, © Google DeepMind) + **MIT License** decision post-training (`baselabs/bison-1`, `baselabs/groundhog-1`, © Base Labs / Baseten).
+  - `OpenChoice v2 Compact`: **Apache-2.0** base (`Qwen/Qwen3.5-9B`, © Alibaba Cloud) + **MIT License** specialist (`baselabs/elephant-1`, © Base Labs / Baseten) + **Apache-2.0** OpenChoice Path A LoRA trained 100% on internally generated synthetic worlds ([decision_training/path_a_data.py](decision_training/path_a_data.py)).
+  - `Qwen4-35B-A3B` baseline: **Apache-2.0** (`Qwen/Qwen4-35B-A3B`, © Alibaba Cloud; GGUF via `ggml-org/Qwen4-35B-A3B-GGUF`).
+- **Historical `OpenChoice-9B v0.2.0` weights (`lutr0/OpenChoice-9B`):** Separate **CC-BY-SA-4.0** declaration retained in [NOTICE](NOTICE) due to v0.2.0's BoolQ/SNLI training data; v2 packages do not use those datasets.
+
+See [RESULTS.md](RESULTS.md) for complete benchmark tables, receipts, and caveats, and [NOTICE](NOTICE) for full third-party attribution.

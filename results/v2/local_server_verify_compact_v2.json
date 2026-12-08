@@ -1,0 +1,69 @@
+{
+  "package": "models/openchoice-v2-compact-Q4_K_M",
+  "base_url": "http://127.0.0.1:52523",
+  "server_ready_ms": 38575.4,
+  "cold_request_ms": 37521.7,
+  "warm_request_ms": 41051.2,
+  "server_peak_rss_mb": 7534.8,
+  "health": {
+    "status": "ok"
+  },
+  "models": {
+    "models": [
+      {
+        "name": "openchoice-gguf-5779bcb7e9b1ceaf-q4_k_m",
+        "description": "Local OpenChoice native-slot GGUF Q4_K_M v2; Choice 1\u2013255, Score 1\u201352 (categorical), Noul scalar; mask suffix_nc, symmetry fast2, context 4096 scorer; not a Jev model. Request-only aliases jev-latest and openchoice-latest route to the selected local default openchoice-gguf-5779bcb7e9b1ceaf-q4_k_m, never a Jev model.",
+        "release_date": "2026-09-17"
+      }
+    ]
+  },
+  "sample_response": {
+    "model": "openchoice-gguf-5779bcb7e9b1ceaf-q4_k_m",
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "billing",
+        "confidence": 0.9998960617703613,
+        "probabilities": {
+          "billing": 0.9999307078469075,
+          "technical": 7.704808303786401e-06,
+          "security": 6.158734478873361e-05
+        }
+      },
+      "refund_requested": {
+        "type": "noul",
+        "noul": 0.9996241803290538
+      },
+      "urgency": {
+        "type": "score",
+        "score": 1.938151444477013,
+        "confidence": 0.9072271667155192,
+        "legend": {
+          "0": "Low \u2014 routine inquiry",
+          "1": "Medium \u2014 non-blocking billing question",
+          "2": "High \u2014 duplicate charge requiring prompt refund"
+        },
+        "probabilities": {
+          "0": 0.015239856884920487,
+          "1": 0.031368841753146276,
+          "2": 0.9533913013619333
+        }
+      }
+    },
+    "usage": {
+      "billing_units": 0,
+      "input_tokens": 417,
+      "output_tokens": 0,
+      "unique_prefix_tokens": 91,
+      "suffix_tokens": 326
+    }
+  },
+  "deterministic_max_abs_diff": 0.0,
+  "check_api": {
+    "returncode": 1,
+    "output_file": "artifacts/local_server_verify_compact_v2_check_api.json",
+    "stdout_tail": "",
+    "stderr_tail": "ck_api.py\", line 516, in main\n    checker.errors(model)\n  File \"<repo>/scripts/check_api.py\", line 439, in errors\n    self.raw(\n  File \"<repo>/scripts/check_api.py\", line 217, in raw\n    require(status in expected, f\"{name}: expected {expected}, got {status}\")\n  File \"<repo>/scripts/check_api.py\", line 44, in require\n    raise AssertionError(message)\nAssertionError: native_choice_27_options_rejected: expected [422], got 200\n"
+  },
+  "passed": true
+}

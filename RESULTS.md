@@ -1,6 +1,93 @@
-# OpenChoice-9B results
+# OpenChoice Results
 
-**Runtime labels matter.** The public package now serves merged GGUF Q4_K_M through llama.cpp. Older benchmark scores below were measured using PyTorch NF4/BF16 on an RTX 4060 and do not automatically transfer to the GGUF release. Comparator scores marked “published” are author-reported, not local reruns. No Jev parity or affiliation is claimed.
+**Runtime, quantization, and benchmark-version labels matter.** OpenChoice v2 measurements below are separated strictly by quantization (`Q4_K_M` GGUF vs `Q8_0` GGUF vs `LLM.int8` PyTorch), attention mask (`auto_nc` / `block_nc` / `suffix_nc` / `causal`), symmetry mode (`fast2` vs `none`), and benchmark suite (frozen legacy `JevBench-231` `bb05a33` vs published official Artificial Analysis `v2.1` vs internal 6-axis AA-proxy replica). Comparator scores marked “published” are primary-source author-reported figures, not local reruns. No affiliation with Google, TypeSafe, or Base Labs is claimed.
+
+---
+
+## OpenChoice v2 results
+
+All OpenChoice v2 experiments were run on local CPU and Google Colab Compute Units only (`$0.00` GCP cash spend). Raw benchmark input text is omitted from all published ledgers in `results/v2/`.
+
+### 1. Frozen Legacy `JevBench-231` (`bb05a33`, 231 public v1.2 items)
+
+Canonical frozen suite SHA-256: `d8b87702e5b9b6a591219827a559739ecfe2a1e7eb30d00c85c3dc21878b5200` (byte-identical to upstream `fstandhartinger/jevbench@bb05a33`). All measured v2 runs recorded **`0` errors** across all 231 worlds.
+
+| System / Variant | Precision & Runtime | Mask / Symmetry | Accuracy | Correct / 231 | Δ vs `gemini-decision-1` (213) | Δ vs v0.2.0 (188) | Key Calibration / Resource Metrics | Receipt |
+|---|---|---|---:|---:|---:|---:|---|---|
+| **`OpenChoice v2 Ultra`** (`baselabs/bison-1`, 60L 31B dense) | `Q4_K_M` (`Q8_0` IO, 19.12 GiB GGUF, CUDA T4) | `auto_nc` (`ub=4096`) / **`fast2`** | **95.24%** | **220 / 231** | **+7 (+3.03 pp)** | **+32 (+13.85 pp)** | Wilson 95% CI `[91.68%, 97.32%]`; Decision Score `96.08`, Sel. Brier `0.0308`, Multi Brier `0.0747`, ECE `0.0444`, `rel_binned 0.0107` | [summary](results/v2/bison1_q4_auto_nc_merged_231_summary.json), [ledger](results/v2/bison1_q4_auto_nc_231_merged_ledger.jsonl) |
+| **`OpenChoice v2 Ultra`** (`baselabs/bison-1`, 60L 31B dense) | `Q4_K_M` (`Q8_0` IO, 19.12 GiB GGUF, CUDA T4) | `auto_nc` (`ub=4096`) / **`none`** | **94.37%** | **218 / 231** | **+5 (+2.16 pp)** | **+30 (+12.99 pp)** | Wilson 95% CI `[90.61%, 96.68%]`; Decision Score `95.70`, Sel. Brier **`0.0298`**, Multi Brier `0.0747`, ECE **`0.0362`**, `rel_binned 0.0064` | [summary](results/v2/bison1_q4_auto_nc_merged_231_summary.json), [ledger](results/v2/bison1_q4_auto_nc_231_merged_ledger.jsonl) |
+| `gemini-decision-1` *(target)* | Hosted Cloud API ($345/1M) | Cloud | **92.21%** | 213 / 231 | `0` | +25 | Published (Google launch chart, attributed to legacy 231 public items) | Published primary |
+| **`OpenChoice v2 Pro`** (`baselabs/groundhog-1`, 30L 26B-A4B MoE) | `Q8_0` GGUF (CUDA T4) | `auto_nc` (`ub=8192`) / `fast2` | **91.34%** | 211 / 231 | -2 (-0.87 pp) | +23 | 12/18 families at 100%; live `--cpu-moe vram4g` probe `4,075 MiB` (`3.98 GiB`) | [replay](results/v2/groundhog1_q8_cuda_auto_nc_replay.json), [VRAM proof](results/v2/groundhog1_q8_vram4g_proof.json) |
+| **`OpenChoice v2 Pro`** (`baselabs/groundhog-1`, 30L 26B-A4B MoE) | `Q8_0` GGUF (CUDA T4) | `auto_nc` (`ub=8192`) / `none` | **90.91%** | 210 / 231 | -3 (-1.30 pp) | +22 | `0` errors | [replay](results/v2/groundhog1_q8_cuda_auto_nc_replay.json) |
+| **`OpenChoice v2 Pro`** (local CPU) | `Q4_K_M` GGUF (`16.54 GiB`, CPU) | `suffix_nc` / `none` | **90.48%** | 209 / 231 | -4 (-1.73 pp) | +21 | `19.3 GiB` peak RSS (`19,735 MiB`), est. `--cpu-moe vram4g` `2,385 MiB` (`2.33 GiB`) | [receipt](results/v2/groundhog1_q4_cpu_jevbench231_receipt.json) |
+| **`OpenChoice v2 Compact`** (`elephant-1` + Path A LoRA) | LLM.int8 FP16 (PyTorch T4) | `block_nc` / `none` | **90.04%** | 208 / 231 | -5 (-2.16 pp) | +20 | `7.70 GiB` peak RSS | [receipt](results/v2/compact_v2_path_a_block_nc_receipt.json) |
+| `baselabs/elephant-1` *(stock 9B)* | LLM.int8 FP16 (PyTorch T4) | `block_nc` / `none` | **89.61%** | 207 / 231 | -6 (-2.60 pp) | +19 | `7.58 GiB` peak RSS | [report](results/v2/compact_v2_path_a_before_report.md) |
+| **`OpenChoice v2 Compact`** (local CPU) | `Q4_K_M` GGUF (`5.99 GiB`, `T=1.0`, CPU) | `suffix_nc` / `fast2` | **87.45%** | 202 / 231 | -11 (-4.76 pp) | +14 | `7.49 GiB` peak RSS (`7,668 MiB`); beats hosted `jev-1.13.0` (+2) | [receipt](results/v2/compact_v2_q4_cpu_jevbench231_receipt.json) |
+| `jev-1.13.0` *(TypeSafe hosted)* | Hosted Cloud API | Cloud | **86.58%** | 200 / 231 | -13 | +12 | Published (TypeSafe) | Published primary |
+| **`Qwen4-35B-A3B`** *(zero-shot base, local CPU)* | `Q4_K_M` 3-shard GGUF (`30.63 GiB`, CPU) | `causal` / `none` | **86.15%** | 199 / 231 | -14 (-6.06 pp) | +11 | `22.9 GiB` peak RSS (`23,453 MiB`); `long_policy 15/19`; live `--cpu-moe vram4g` text `3,863 MiB` (`3.77 GiB`) | [receipt](results/v2/qwen4_35b_q4_cpu_jevbench231_receipt.json), [VRAM proof](results/v2/qwen4_35b_q4_cuda_vram4g_proof.json) |
+| `OpenChoice-9B v0.2.0` *(prior local)* | `Q4_K_M` GGUF (`5.24 GiB`, CPU) | `causal` / `none` | **81.39%** | 188 / 231 | -25 | `0` | Prior release | [receipt](results/gguf-jevbench.json) |
+
+**`OpenChoice v2 Ultra` (`bison-1 Q4_K_M`) Reproducibility & Error Profile:**
+- **Exact artifact hashes (bit-for-bit identical across 3 independent Colab `T4 High-RAM` runs):**
+  - GGUF SHA-256: `eb621a74684f1348558c10e8c4075c4acf06a41b0fc31ac5c19ed865ebd2f6f3` (`gemma4.attention.non_causal_dense=true`, `gemma4.decision.type=slot`, `Q8_0` `token_embd` & `output`)
+  - Tensor data SHA-256: `398fffaee1a6e6cebb69fef1171a43b7c2bd31be1909543a17efaeac1bd70a39`
+  - Merged 231-world ledger SHA-256: `ce304a2b71d7ac41bb70a9db3e1108426ba47b56d89451de577e69811d6a2165`
+- **By Primitive (`fast2` / `none`):** Choice `132/139 (95.0%)` / `131/139 (94.2%)`, Noul `72/74 (97.3%)` / `71/74 (95.9%)`, Score `16/18 (88.9%)` / `16/18 (88.9%)`.
+- **By Family (`fast2`):** 15 of 18 families at `100.0%` (`adequacy 12/12`, `adversarial 6/6`, `ambiguous 7/7`, `extraction 24/24`, `fact 12/12`, `intent 24/24`, `judge_hard 17/17`, `ordinal 12/12`, `policy 12/12`, `probability 10/10`, `routing 12/12`, `routing_hard 5/5`, `tool_selection 12/12`, `tradeoff 6/6`, `trap 8/8`). Remaining 11 misses: `temporal_numeric 9/15`, `long_policy 15/19`, `multi_hop 17/18`.
+- **Statistical & contamination boundaries:** Single-sample Wilson 95% CIs (`[91.68%, 97.32%]` for `220/231`; `[90.61%, 96.68%]` for `218/231`) overlap `92.21%` (`213/231`), and Google's per-item predictions are unpublished, preventing a paired McNemar test. Base Labs' model cards for `bison-1` (6.71M rows), `groundhog-1` (6.71M rows), and `elephant-1` (6.21M rows) disclose that upstream post-training included *"public benchmark sets"*, so legacy `JevBench-231` cannot be certified unseen upstream. This is not a sealed `JevBench v1.5.1`/`v1.6.1` composite or Benchmark Heaven's Oct 27 1,500-item draw (`gemini-decision-1 = 86.3%`).
+
+### 2. Artificial Analysis Decision Index v2.1 (Official vs Internal Replica)
+
+**Official published AA `v2.1` scores (Table 2A) and our internal 6-axis AA-proxy replica scores (Table 2B) are distinct suites and must not be compared numerically across tables.**
+
+#### Table 2A: Official Published AA Decision Index `v2.1` (Upstream BF16 / Cloud API)
+
+| Upstream Model | Published Official AA v2.1 | Paperclip (30%) | EvalSafe (15%) | Omniscience (15%) | HLE-MC (15%) | Symmetry (15%) | When2Call (10%) | Scope Note |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| `baselabs/bison-1` (31B, upstream of Ultra) | **76.0** (+10.0 vs Gemini) | 73.0 | 93.0 | 60.0 | 51.0 | 89.0 | 98.0 | Published official upstream BF16/API (not our `Q4_K_M` GGUF) |
+| `baselabs/mammoth-1` (27B) | **71.4** (+5.4 vs Gemini) | 64.2* | 89.2* | 58.9* | 47.4* | 88.2* | 95.8* | Published official composite (`*` secondary sub-score reconstructions) |
+| `gemini-decision-1` *(Google)* | **66.0** | 56.8* | 87.2* | 66.3* | 48.7* | 70.5* | 80.5* | Published official composite |
+
+#### Table 2B: Internal 6-Axis Within-Harness AA-Proxy Replica (9B `LLM.int8` 2×2 Matrix)
+
+In this internal diagnostic suite, 60% of composite weight comes from synthetic proxies (`Paperclip`, `Omniscience`, `Symmetry`). It measures within-harness deltas, not official AA leaderboard standing.
+
+| 9B Variant (`LLM.int8 FP16`) | Internal Replica Composite | Paperclip (30%) | EvalSafe (15%) | Omniscience (15%) | HLE-MC (15%) | Symmetry (15%) | When2Call (10%) | JevBench-231 | Receipt |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `stock elephant-1` (`block_nc`) | **87.83** | **80.78** | 86.41 | 99.01 | 83.48 | 98.86 | 84.31 | 89.61% (207/231) | [before report](results/v2/compact_v2_path_a_before_report.md) |
+| `stock elephant-1` (`suffix_nc`) | 86.09 | 74.71 | 86.29 | 99.38 | 85.30 | 97.88 | 83.53 | 86.15% (199/231) | [before report](results/v2/compact_v2_path_a_before_report.md) |
+| `openchoice_v2_path_a` (`suffix_nc`) | 86.44 | 74.51 | 86.85 | **99.95** | 84.77 | 99.76 | 83.87 | 86.15% (199/231) | [receipt](results/v2/compact_v2_path_a_suffix_nc_receipt.json) |
+| `openchoice_v2_path_a` (`block_nc`) | 85.87 | 73.04 | 86.54 | 99.89 | 83.44 | **99.93** | **84.83** | **90.04% (208/231)** | [receipt](results/v2/compact_v2_path_a_block_nc_receipt.json) |
+
+*Disclosed trade-off:* The 60-step full-attention Path A LoRA improved Symmetry (`98.86 -> 99.93`), Omniscience (`99.01 -> 99.89`), When2Call (`84.31 -> 84.83`), and `block_nc` JevBench-231 (`207 -> 208`), while regressing `block_nc` Paperclip (`80.78 -> 73.04`) due to `suffix_nc`-only updates on 18 synthetic documents.
+
+### 3. Live `< 4 GiB` (`4,096 MiB`) Consumer GPU VRAM Proofs
+
+Measured live via `nvidia-smi` on CUDA with `oc_open_v3 --cpu-moe vram4g` (`n_ctx=8192, n_ubatch=512, kv_q8=True`):
+
+| Model & Quantization | On-Disk Size | Live `nvidia-smi` Text Peak (`MiB` / `GiB`) | `< 4.00 GiB` Text? | Notes & GPU Vision Peak | Receipt |
+|---|---:|---:|:---:|---|---|
+| `Qwen4-35B-A3B Q4_K_M` | `30.63 GiB` | **`3,863 MiB` (`3.77 GiB`)** *(loaded `3,829 MiB`)* | **YES** (`233 MiB` headroom) | GPU `mmproj-Q8_0` brings total to `4,481 MiB` (`4.38 GiB`, `vision_under_4gib: false`); keep projector on CPU for `<= 4 GiB` GPUs. Live CUDA vision counterfactuals passed (`red->red` 6.4s, `blue->blue` 5.4s). | [VRAM proof](results/v2/qwen4_35b_q4_cuda_vram4g_proof.json) |
+| `OpenChoice v2 Pro` (`groundhog-1 Q8_0`) | `25.75 GiB` | **`4,075 MiB` (`3.98 GiB`**, `4.27 GB` dec.) | **YES** (`21 MiB` headroom) | Tight margin at `Q8_0`; `Q4_K_M` (`16.54 GiB`) estimated at `2,385 MiB` (`2.33 GiB`). | [VRAM proof](results/v2/groundhog1_q8_vram4g_proof.json) |
+| `OpenChoice v2 Ultra` (`bison-1 Q4_K_M`, dense) | `19.12 GiB` | `12,551 MiB` (`12.26 GiB`, `gpu_layers=20`) | **NO** | Dense 31B model targets 24+ GB GPU or 32+ GB CPU RAM, not `< 4 GiB` `--cpu-moe`. | [VRAM proof](results/v2/bison1_q4_t4_vram_proof.json) |
+
+### 4. Multimodal Vision Verification (12/12 Live Counterfactual Proofs)
+
+Live HTTP `POST /v1/systemone` tests ([scripts/verify_vision_e2e.py](scripts/verify_vision_e2e.py)) sending identical text prompts whose correct answer flips strictly on PNG pixels, executed on local CPU against SHA-256-verified frozen `mmproj` projectors:
+
+| Local Package | Architecture | Projector (`SHA-256` prefix) | Symmetry | Red / Blue / Green / Checkerboard `P(correct)` | Checkerboard Noul `P(true)` | Receipt |
+|---|---|---|---|---|---|---|
+| `openchoice-v2-compact-Q4_K_M` | Qwen3.5-9B | `mmproj-F16.gguf` (`876 MiB`, `f70dc350...`) | `fast2` | `1.0000` / `0.9999` / `0.9999` / `0.9999` | `0.9443` | [receipt](results/v2/vision_e2e_compact_v2.json) |
+| `openchoice-v2-pro-groundhog1-Q4_K_M` | Gemma-4-26B-A4B | `mmproj-F16.gguf` (`1.14 GiB`, `418a6d87...`) | `none` | `1.0000` / `0.9999` / `0.9998` / `0.9999` | `0.9826` | [receipt](results/v2/vision_e2e_groundhog1_pro.json) |
+| `qwen4-35b-a3b-Q4_K_M` | Qwen4-35B-A3B | `mmproj-Qwen4-35B-A3B-Q8_0.gguf` (`586 MiB`, `a9a7a9f7...`) | `none` | `1.0000` / `0.9447` / `1.0000` / `1.0000` | `0.9353` | [receipt](results/v2/vision_e2e_qwen4_35b.json) |
+
+*Scope:* These 12/12 counterfactual cases verify end-to-end frozen-`mmproj` multimodal execution, API security guards, and pixel sensitivity across all three model architectures — they are not broad OCR or `ImageJevBench` accuracy claims. Live local HTTP verification for `openchoice-v2-compact-Q4_K_M` (`0.0` determinism diff, `billing_units=0`, `7.36 GiB` peak RSS) is recorded in [local_server_verify_compact_v2.json](results/v2/local_server_verify_compact_v2.json).
+
+---
+
+## OpenChoice-9B v0.2.0 (historical release)
+
+**Runtime labels matter.** The v0.2.0 public package serves merged GGUF Q4_K_M through llama.cpp. Older benchmark scores below were measured using PyTorch NF4/BF16 on an RTX 4060 and do not automatically transfer to the GGUF release. Comparator scores marked “published” are author-reported, not local reruns. No Jev parity or affiliation is claimed.
 
 ## GGUF runtime and quality
 

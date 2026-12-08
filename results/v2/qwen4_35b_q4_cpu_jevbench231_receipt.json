@@ -1,0 +1,445 @@
+{
+  "schema_version": "openchoice-v2-e0-receipt-v1",
+  "generated_utc": "2026-12-07T19:54:39.085457+00:00",
+  "suite": "jevbench231",
+  "seed": 20261207,
+  "aa_v21_weights": {
+    "paperclip": 0.3,
+    "evalsafe": 0.15,
+    "omniscience": 0.15,
+    "hle_mc": 0.15,
+    "symmetry": 0.15,
+    "when2call": 0.1
+  },
+  "dataset_hashes": {
+    "jevbench231": {
+      "n_worlds": 231,
+      "n_questions": 231,
+      "sha256": "d8b87702e5b9b6a591219827a559739ecfe2a1e7eb30d00c85c3dc21878b5200"
+    }
+  },
+  "adapters": {
+    "qwen4_35b_a3b_q4_cpu_causal": {
+      "adapter_name": "qwen4_35b_a3b_q4_cpu_causal",
+      "model_id": "openchoice-gguf-3541f3a49fa53203-q4_k_m",
+      "aa_v21_composite": null,
+      "delta_vs_gemini_decision_1": null,
+      "axes": {},
+      "jevbench231": {
+        "n_total": 231,
+        "n_valid": 231,
+        "n_strict_valid": 231,
+        "n_renormalized": 0,
+        "n_errors": 0,
+        "n_correct": 199,
+        "accuracy": 0.8614718614718615,
+        "beats_gemini_point_estimate": false,
+        "delta_correct_vs_gemini": -14,
+        "delta_correct_vs_openchoice_v02": 11,
+        "references": {
+          "gemini-decision-1": {
+            "correct": 213,
+            "total": 231,
+            "accuracy": 0.922077922077922,
+            "published_pct": 92.2,
+            "status": "published (Google launch chart, attributed to legacy 231 public items)"
+          },
+          "jev-1.13.0": {
+            "correct": 200,
+            "total": 231,
+            "accuracy": 0.8658008658008658,
+            "published_pct": 86.6,
+            "status": "published (TypeSafe hosted)"
+          },
+          "openchoice-9b-v0.2.0-gguf": {
+            "correct": 188,
+            "total": 231,
+            "accuracy": 0.8138528138528138,
+            "published_pct": 81.39,
+            "status": "measured local GGUF Q4_K_M CPU (results/gguf-jevbench.json)"
+          },
+          "semif-qwen3.5-4b": {
+            "correct": 187,
+            "total": 231,
+            "accuracy": 0.8095238095238095,
+            "published_pct": 81.0,
+            "status": "published"
+          },
+          "bespoke-nimble-9b": {
+            "correct": 184,
+            "total": 231,
+            "accuracy": 0.7965367965367965,
+            "published_pct": 79.7,
+            "status": "published"
+          },
+          "openchoice-9b-v0.2.0-nf4": {
+            "correct": 179,
+            "total": 231,
+            "accuracy": 0.7748917748917749,
+            "published_pct": 77.49,
+            "status": "measured historical NF4 (3 early config errors counted wrong)"
+          }
+        },
+        "nimble_public_references": {
+          "jev-1.13.0": {
+            "rows": 3880,
+            "micro_accuracy": 0.773,
+            "macro_accuracy": 0.76,
+            "status": "published"
+          },
+          "bespoke-nimble-9b": {
+            "rows": 3880,
+            "micro_accuracy": 0.759,
+            "macro_accuracy": 0.748,
+            "status": "published"
+          },
+          "openchoice-9b-v0.2.0-gguf": {
+            "rows": 3880,
+            "correct": 2926,
+            "micro_accuracy": 0.7541237113402062,
+            "macro_accuracy": 0.7472,
+            "status": "measured local GGUF Q4_K_M CPU (results/gguf-nimble-public.json)"
+          }
+        },
+        "by_family": {
+          "adequacy": {
+            "rows": 12,
+            "correct": 11,
+            "errors": 0,
+            "accuracy": 0.9166666666666666
+          },
+          "adversarial": {
+            "rows": 6,
+            "correct": 6,
+            "errors": 0,
+            "accuracy": 1.0
+          },
+          "ambiguous": {
+            "rows": 7,
+            "correct": 6,
+            "errors": 0,
+            "accuracy": 0.8571428571428571
+          },
+          "extraction": {
+            "rows": 24,
+            "correct": 24,
+            "errors": 0,
+            "accuracy": 1.0
+          },
+          "fact": {
+            "rows": 12,
+            "correct": 12,
+            "errors": 0,
+            "accuracy": 1.0
+          },
+          "intent": {
+            "rows": 24,
+            "correct": 24,
+            "errors": 0,
+            "accuracy": 1.0
+          },
+          "judge_hard": {
+            "rows": 17,
+            "correct": 12,
+            "errors": 0,
+            "accuracy": 0.7058823529411765
+          },
+          "long_policy": {
+            "rows": 19,
+            "correct": 15,
+            "errors": 0,
+            "accuracy": 0.7894736842105263
+          },
+          "multi_hop": {
+            "rows": 18,
+            "correct": 14,
+            "errors": 0,
+            "accuracy": 0.7777777777777778
+          },
+          "ordinal": {
+            "rows": 12,
+            "correct": 12,
+            "errors": 0,
+            "accuracy": 1.0
+          },
+          "policy": {
+            "rows": 12,
+            "correct": 10,
+            "errors": 0,
+            "accuracy": 0.8333333333333334
+          },
+          "probability": {
+            "rows": 10,
+            "correct": 8,
+            "errors": 0,
+            "accuracy": 0.8
+          },
+          "routing": {
+            "rows": 12,
+            "correct": 12,
+            "errors": 0,
+            "accuracy": 1.0
+          },
+          "routing_hard": {
+            "rows": 5,
+            "correct": 5,
+            "errors": 0,
+            "accuracy": 1.0
+          },
+          "temporal_numeric": {
+            "rows": 15,
+            "correct": 4,
+            "errors": 0,
+            "accuracy": 0.26666666666666666
+          },
+          "tool_selection": {
+            "rows": 12,
+            "correct": 12,
+            "errors": 0,
+            "accuracy": 1.0
+          },
+          "tradeoff": {
+            "rows": 6,
+            "correct": 4,
+            "errors": 0,
+            "accuracy": 0.6666666666666666
+          },
+          "trap": {
+            "rows": 8,
+            "correct": 8,
+            "errors": 0,
+            "accuracy": 1.0
+          }
+        },
+        "by_primitive": {
+          "choice": {
+            "rows": 139,
+            "correct": 121,
+            "errors": 0,
+            "accuracy": 0.8705035971223022
+          },
+          "noul": {
+            "rows": 74,
+            "correct": 62,
+            "errors": 0,
+            "accuracy": 0.8378378378378378
+          },
+          "score": {
+            "rows": 18,
+            "correct": 16,
+            "errors": 0,
+            "accuracy": 0.8888888888888888
+          }
+        }
+      },
+      "overall_item_murphy": {
+        "n_items": 231,
+        "accuracy": 0.8614718614718615,
+        "selected_brier": 0.1104035807744263,
+        "multiclass_brier": 0.23609760139270952,
+        "rel_exact": 0.11040358077442626,
+        "res_exact": 0.11933809336406755,
+        "uncertainty": 0.11933809336406737,
+        "decision_score": 87.55341403487176,
+        "decision_score_from_murphy": 87.55341403487176,
+        "murphy_identity_gap": 0.0,
+        "rel_binned": 0.014101300913062859,
+        "res_binned": 0.021360197035917256,
+        "within_bin_term": -0.0016756164667866868,
+        "ece": 0.09830952043348472,
+        "mce": 0.6545452297897304,
+        "bins": [
+          {
+            "lo": 0.0,
+            "hi": 0.1,
+            "count": 0,
+            "mean_confidence": null,
+            "mean_accuracy": null,
+            "gap": null
+          },
+          {
+            "lo": 0.1,
+            "hi": 0.2,
+            "count": 0,
+            "mean_confidence": null,
+            "mean_accuracy": null,
+            "gap": null
+          },
+          {
+            "lo": 0.2,
+            "hi": 0.3,
+            "count": 0,
+            "mean_confidence": null,
+            "mean_accuracy": null,
+            "gap": null
+          },
+          {
+            "lo": 0.3,
+            "hi": 0.4,
+            "count": 1,
+            "mean_confidence": 0.3454547702102696,
+            "mean_accuracy": 1.0,
+            "gap": 0.6545452297897304
+          },
+          {
+            "lo": 0.4,
+            "hi": 0.5,
+            "count": 1,
+            "mean_confidence": 0.4595192881878382,
+            "mean_accuracy": 0.0,
+            "gap": 0.4595192881878382
+          },
+          {
+            "lo": 0.5,
+            "hi": 0.6,
+            "count": 6,
+            "mean_confidence": 0.5369623770827238,
+            "mean_accuracy": 0.16666666666666666,
+            "gap": 0.37029571041605713
+          },
+          {
+            "lo": 0.6,
+            "hi": 0.7,
+            "count": 8,
+            "mean_confidence": 0.643284019253427,
+            "mean_accuracy": 0.625,
+            "gap": 0.018284019253427042
+          },
+          {
+            "lo": 0.7,
+            "hi": 0.8,
+            "count": 5,
+            "mean_confidence": 0.7265592347589316,
+            "mean_accuracy": 0.8,
+            "gap": 0.07344076524106846
+          },
+          {
+            "lo": 0.8,
+            "hi": 0.9,
+            "count": 13,
+            "mean_confidence": 0.8540065017747502,
+            "mean_accuracy": 0.6923076923076923,
+            "gap": 0.16169880946705795
+          },
+          {
+            "lo": 0.9,
+            "hi": 1.0,
+            "count": 197,
+            "mean_confidence": 0.9936959387632311,
+            "mean_accuracy": 0.9086294416243654,
+            "gap": 0.08506649713886572
+          }
+        ]
+      },
+      "telemetry": {
+        "n_worlds_evaluated": 231,
+        "world_errors": 0,
+        "latency_mean_ms": 52039.638908896435,
+        "latency_p50_ms": 20599.28084537387,
+        "latency_p95_ms": 198971.35136462748,
+        "total_wall_ms": 12021156.587955076,
+        "peak_rss_mb": 23452.52734375,
+        "input_tokens": 157650,
+        "output_tokens": 0,
+        "estimated_cost_usd": 0.0
+      }
+    }
+  },
+  "reference_adapter": "qwen4_35b_a3b_q4_cpu_causal",
+  "bootstrap_replicates": 1000,
+  "paired_bootstraps": [],
+  "published_references": {
+    "gemini-decision-1": {
+      "provider": "Google (Gemini Decisions API)",
+      "aa_v21_index": 66.0,
+      "jevbench231_accuracy": 0.922077922077922,
+      "jevbench231_correct": 213,
+      "jevbench231_total": 231,
+      "jevbench231_pct": 92.2,
+      "latency_ms_reported": 211.0,
+      "price_usd_per_1m_tasks": 345.0,
+      "aa_v21_axes_secondary": {
+        "paperclip": 56.8,
+        "evalsafe": 87.2,
+        "omniscience": 66.3,
+        "hle_mc": 48.7,
+        "symmetry": 70.5,
+        "when2call": 80.5
+      },
+      "source": "Artificial Analysis Decision Index v2.1 & Google Launch Benchmark Chart"
+    },
+    "bison-1": {
+      "provider": "Base Labs (Gemma-4-31B post-train, MIT+Apache-2.0)",
+      "aa_v21_index": 76.0,
+      "aa_v21_unrounded": 75.9,
+      "brier": 0.14,
+      "aa_v21_axes": {
+        "paperclip": 73.0,
+        "evalsafe": 93.0,
+        "omniscience": 60.0,
+        "hle_mc": 51.0,
+        "symmetry": 89.0,
+        "when2call": 98.0
+      },
+      "source": "https://huggingface.co/baselabs/bison-1"
+    },
+    "mammoth-1": {
+      "provider": "Base Labs (Qwen3.5-27B post-train, MIT)",
+      "aa_v21_index": 71.4,
+      "source": "https://huggingface.co/baselabs/mammoth-1"
+    },
+    "d1.3-ultra": {
+      "provider": "Liquid AI",
+      "aa_v21_index": 76.4,
+      "latency_ms_reported": 191.0,
+      "price_usd_per_1m_tasks": 133.0,
+      "source": "https://artificialanalysis.ai/decision-models/d1-3-ultra"
+    },
+    "openchoice-9b-v0.2.0": {
+      "provider": "OpenChoice v0.2.0 (Qwen3.5-9B GGUF Q4_K_M CPU)",
+      "aa_v21_index": null,
+      "jevbench231_accuracy": 0.8138528138528138,
+      "jevbench231_correct": 188,
+      "jevbench231_total": 231,
+      "jevbench231_pct": 81.39,
+      "nimble_public_micro": 0.7541237113402062,
+      "nimble_public_macro": 0.7472,
+      "sciq_test_accuracy": 0.953,
+      "source": "RESULTS.md / results/gguf-jevbench.json"
+    },
+    "bespoke-nimble-9b": {
+      "provider": "Bespoke Labs (Qwen3.5-9B LoRA)",
+      "aa_v21_index": null,
+      "jevbench231_accuracy": 0.7965367965367965,
+      "jevbench231_correct": 184,
+      "jevbench231_total": 231,
+      "jevbench231_pct": 79.65,
+      "nimble_public_micro": 0.759,
+      "nimble_public_macro": 0.748,
+      "source": "RESULTS.md (author-published)"
+    },
+    "jev-1.13.0": {
+      "provider": "TypeSafe AI",
+      "aa_v21_index": null,
+      "jevbench231_accuracy": 0.8658008658008658,
+      "jevbench231_correct": 200,
+      "jevbench231_total": 231,
+      "jevbench231_pct": 86.58,
+      "nimble_public_micro": 0.773,
+      "nimble_public_macro": 0.76,
+      "source": "RESULTS.md (author-published)"
+    }
+  },
+  "gate_recommendation": {
+    "recommended_path": "PATH_B_DISTILL_CALIBRATED_BISON1_INTO_GEMMA4_12B",
+    "top_measured_adapter": "qwen4_35b_a3b_q4_cpu_causal",
+    "top_aa_v21_composite": null,
+    "gemini_decision_1_target_aa_v21": 66.0,
+    "gemini_decision_1_target_jevbench231_pct": 92.2,
+    "estimated_recoverable_calibration_points": 5.520179038721313,
+    "symmetry_flip_rate": 0.0,
+    "mock_only_run": false,
+    "rationale": "Best local candidate `qwen4_35b_a3b_q4_cpu_causal` scored AA v2.1 replica = unmeasured (below Path A threshold 65.0 vs `gemini-decision-1` = 66.0). Trigger Path B: distill calibrated `bison-1` (AA = 76.0) on fresh rights-clean parents into causal `Gemma-4-12B` with `CE + Brier + TopLabelBrier + OrbitJSD + RPS`."
+  },
+  "receipt_payload_sha256": "eda92f7b8cef1c67277b3977043c1112987796da272b22e824bc5fd49bbf8a14"
+}

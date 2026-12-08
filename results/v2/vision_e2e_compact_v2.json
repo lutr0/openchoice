@@ -1,0 +1,100 @@
+{
+  "model_dir": "models/openchoice-v2-compact-Q4_K_M",
+  "projector": "mmproj-F16.gguf",
+  "projector_sha256": "f70dc3509053962b0d0d3ee8a7eacebf5d60aa560cad78254ae8698516ae029f",
+  "image_placeholder": "<|vision_start|><|image_pad|><|vision_end|>",
+  "symmetry": "fast2",
+  "gpu": "off",
+  "model_info": {
+    "name": "openchoice-gguf-5779bcb7e9b1ceaf-q4_k_m",
+    "description": "Local OpenChoice native-slot GGUF Q4_K_M v2; Choice 1\u2013255, Score 1\u201352 (categorical), Noul scalar; mask auto_nc, symmetry fast2, context 16384, vision scorer; not a Jev model. Request-only aliases jev-latest and openchoice-latest route to the selected local default openchoice-gguf-5779bcb7e9b1ceaf-q4_k_m, never a Jev model.",
+    "release_date": "2026-09-17"
+  },
+  "passed": 4,
+  "total": 4,
+  "all_passed": true,
+  "elapsed_s": 600.4,
+  "cases": [
+    {
+      "case": "counterfactual_color_red",
+      "expected": "red",
+      "predicted": "red",
+      "ok": true,
+      "probabilities": {
+        "red": 0.9999574779757815,
+        "blue": 2.3057490295941965e-05,
+        "green": 1.9464533922609296e-05
+      },
+      "usage": {
+        "billing_units": 0,
+        "input_tokens": 350,
+        "output_tokens": 0,
+        "unique_prefix_tokens": 0,
+        "suffix_tokens": 350,
+        "vision_images": 1
+      },
+      "latency_ms": 103488.3
+    },
+    {
+      "case": "counterfactual_color_blue",
+      "expected": "blue",
+      "predicted": "blue",
+      "ok": true,
+      "probabilities": {
+        "red": 4.518345411854076e-05,
+        "blue": 0.99992869517593,
+        "green": 2.612136995152229e-05
+      },
+      "usage": {
+        "billing_units": 0,
+        "input_tokens": 350,
+        "output_tokens": 0,
+        "unique_prefix_tokens": 0,
+        "suffix_tokens": 350,
+        "vision_images": 1
+      },
+      "latency_ms": 103348.2
+    },
+    {
+      "case": "counterfactual_color_green",
+      "expected": "green",
+      "predicted": "green",
+      "ok": true,
+      "probabilities": {
+        "red": 3.173385796643646e-05,
+        "blue": 2.330983355588456e-05,
+        "green": 0.9999449563084777
+      },
+      "usage": {
+        "billing_units": 0,
+        "input_tokens": 350,
+        "output_tokens": 0,
+        "unique_prefix_tokens": 0,
+        "suffix_tokens": 350,
+        "vision_images": 1
+      },
+      "latency_ms": 100005.1
+    },
+    {
+      "case": "checkerboard_choice_and_noul",
+      "expected_choice": "checkerboard",
+      "predicted_choice": "checkerboard",
+      "choice_ok": true,
+      "choice_probabilities": {
+        "solid_color": 9.447700881174759e-05,
+        "checkerboard": 0.9999055229911883
+      },
+      "noul_p_true": 0.9442835011271372,
+      "noul_ok": true,
+      "usage": {
+        "billing_units": 0,
+        "input_tokens": 722,
+        "output_tokens": 0,
+        "unique_prefix_tokens": 0,
+        "suffix_tokens": 722,
+        "vision_images": 1
+      },
+      "latency_ms": 195422.0
+    }
+  ]
+}

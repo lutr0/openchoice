@@ -1,7 +1,7 @@
 [project]
 name = "openchoice"
-version = "0.2.0"
-description = "CPU-first local decision model with optional GPU offload"
+version = "2.0.0"
+description = "Local CPU-first and <4 GiB VRAM multimodal decision server (Choice, Score, Noul)"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "transformers==5.17.0",

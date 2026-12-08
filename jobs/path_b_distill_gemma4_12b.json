@@ -1,0 +1,32 @@
+{
+  "job_id": "oc-v2-path-b-distill-gemma4-12b",
+  "attempt_id": "a1",
+  "owner_account": "you@example.com",
+  "allowed_providers": ["colab", "gce_spot", "gce_flex"],
+  "gpu_preferences": ["A100", "G4"],
+  "min_vram_gib": 38.0,
+  "min_ram_gib": 48.0,
+  "min_disk_gib": 120.0,
+  "max_cu": 80.0,
+  "max_usd": 0.0,
+  "max_hours": 6.0,
+  "max_cu_per_hour": 16.0,
+  "checkpoint_uri": "/content/drive/MyDrive/openchoice-runs/oc-v2-path-b-distill-gemma4-12b",
+  "script_path": "scripts/colab_train_runner.py",
+  "script_args": [
+    "--mode", "finetune",
+    "--",
+    "--backbone", "google/gemma-4-12B-it",
+    "--mask-mode", "suffix_nc",
+    "--score-mode", "categorical",
+    "--brier-weight", "1.0",
+    "--top-brier-weight", "0.25",
+    "--rps-weight", "0.25",
+    "--sym-weight", "0.20",
+    "--steps", "600",
+    "--batch-size", "16",
+    "--lr", "3e-5"
+  ],
+  "allow_gce_overflow": false,
+  "dry_run": true
+}

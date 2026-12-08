@@ -1,0 +1,290 @@
+{
+  "merged_ledger_sha256": "ce304a2b71d7ac41bb70a9db3e1108426ba47b56d89451de577e69811d6a2165",
+  "gguf_sha256": "eb621a74684f1348558c10e8c4075c4acf06a41b0fc31ac5c19ed865ebd2f6f3",
+  "modes": {
+    "none": {
+      "accuracy": 0.9437229437229437,
+      "n_correct": 218,
+      "n_total": 231,
+      "delta_vs_gemini": 5,
+      "delta_vs_v02": 30,
+      "decision_score": 95.69663178532497,
+      "selected_brier": 0.029790308016444278,
+      "multiclass_brier": 0.07470525845182234,
+      "ece": 0.03615155104727877,
+      "rel_binned": 0.006404441165458941,
+      "by_primitive": {
+        "choice": {
+          "rows": 139,
+          "correct": 131,
+          "errors": 0,
+          "accuracy": 0.9424460431654677
+        },
+        "noul": {
+          "rows": 74,
+          "correct": 71,
+          "errors": 0,
+          "accuracy": 0.9594594594594594
+        },
+        "score": {
+          "rows": 18,
+          "correct": 16,
+          "errors": 0,
+          "accuracy": 0.8888888888888888
+        }
+      },
+      "by_family": {
+        "adequacy": {
+          "rows": 12,
+          "correct": 12,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "adversarial": {
+          "rows": 6,
+          "correct": 6,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "ambiguous": {
+          "rows": 7,
+          "correct": 7,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "extraction": {
+          "rows": 24,
+          "correct": 24,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "fact": {
+          "rows": 12,
+          "correct": 12,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "intent": {
+          "rows": 24,
+          "correct": 24,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "judge_hard": {
+          "rows": 17,
+          "correct": 17,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "long_policy": {
+          "rows": 19,
+          "correct": 15,
+          "errors": 0,
+          "accuracy": 0.7894736842105263
+        },
+        "multi_hop": {
+          "rows": 18,
+          "correct": 16,
+          "errors": 0,
+          "accuracy": 0.8888888888888888
+        },
+        "ordinal": {
+          "rows": 12,
+          "correct": 12,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "policy": {
+          "rows": 12,
+          "correct": 12,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "probability": {
+          "rows": 10,
+          "correct": 10,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "routing": {
+          "rows": 12,
+          "correct": 12,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "routing_hard": {
+          "rows": 5,
+          "correct": 5,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "temporal_numeric": {
+          "rows": 15,
+          "correct": 8,
+          "errors": 0,
+          "accuracy": 0.5333333333333333
+        },
+        "tool_selection": {
+          "rows": 12,
+          "correct": 12,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "tradeoff": {
+          "rows": 6,
+          "correct": 6,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "trap": {
+          "rows": 8,
+          "correct": 8,
+          "errors": 0,
+          "accuracy": 1.0
+        }
+      }
+    },
+    "fast2": {
+      "accuracy": 0.9523809523809523,
+      "n_correct": 220,
+      "n_total": 231,
+      "delta_vs_gemini": 7,
+      "delta_vs_v02": 32,
+      "decision_score": 96.07668734126648,
+      "selected_brier": 0.030847205555622818,
+      "multiclass_brier": 0.07469305755222501,
+      "ece": 0.04435835728160346,
+      "rel_binned": 0.010689221328667948,
+      "by_primitive": {
+        "choice": {
+          "rows": 139,
+          "correct": 132,
+          "errors": 0,
+          "accuracy": 0.9496402877697842
+        },
+        "noul": {
+          "rows": 74,
+          "correct": 72,
+          "errors": 0,
+          "accuracy": 0.972972972972973
+        },
+        "score": {
+          "rows": 18,
+          "correct": 16,
+          "errors": 0,
+          "accuracy": 0.8888888888888888
+        }
+      },
+      "by_family": {
+        "adequacy": {
+          "rows": 12,
+          "correct": 12,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "adversarial": {
+          "rows": 6,
+          "correct": 6,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "ambiguous": {
+          "rows": 7,
+          "correct": 7,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "extraction": {
+          "rows": 24,
+          "correct": 24,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "fact": {
+          "rows": 12,
+          "correct": 12,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "intent": {
+          "rows": 24,
+          "correct": 24,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "judge_hard": {
+          "rows": 17,
+          "correct": 17,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "long_policy": {
+          "rows": 19,
+          "correct": 15,
+          "errors": 0,
+          "accuracy": 0.7894736842105263
+        },
+        "multi_hop": {
+          "rows": 18,
+          "correct": 17,
+          "errors": 0,
+          "accuracy": 0.9444444444444444
+        },
+        "ordinal": {
+          "rows": 12,
+          "correct": 12,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "policy": {
+          "rows": 12,
+          "correct": 12,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "probability": {
+          "rows": 10,
+          "correct": 10,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "routing": {
+          "rows": 12,
+          "correct": 12,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "routing_hard": {
+          "rows": 5,
+          "correct": 5,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "temporal_numeric": {
+          "rows": 15,
+          "correct": 9,
+          "errors": 0,
+          "accuracy": 0.6
+        },
+        "tool_selection": {
+          "rows": 12,
+          "correct": 12,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "tradeoff": {
+          "rows": 6,
+          "correct": 6,
+          "errors": 0,
+          "accuracy": 1.0
+        },
+        "trap": {
+          "rows": 8,
+          "correct": 8,
+          "errors": 0,
+          "accuracy": 1.0
+        }
+      }
+    }
+  }
+}

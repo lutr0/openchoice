@@ -1,0 +1,8 @@
+{
+  "cpu_moe": "vram4g",
+  "quantization": "Q8_0",
+  "before_mib": 0,
+  "vram4g_probe_n_ubatch512_kvq8_mib": 4075,
+  "after_load_mib": 14137,
+  "after_eval_mib": 153
+}

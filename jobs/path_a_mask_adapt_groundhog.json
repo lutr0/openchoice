@@ -1,0 +1,29 @@
+{
+  "job_id": "oc-v2-path-a-mask-adapt",
+  "attempt_id": "a1",
+  "owner_account": "you@example.com",
+  "allowed_providers": ["colab", "gce_spot", "gce_flex"],
+  "gpu_preferences": ["G4", "A100", "L4"],
+  "min_vram_gib": 38.0,
+  "min_ram_gib": 48.0,
+  "min_disk_gib": 120.0,
+  "max_cu": 45.0,
+  "max_usd": 0.0,
+  "max_hours": 4.0,
+  "max_cu_per_hour": 16.0,
+  "checkpoint_uri": "/content/drive/MyDrive/openchoice-runs/oc-v2-path-a-mask-adapt",
+  "script_path": "scripts/colab_train_runner.py",
+  "script_args": [
+    "--mode", "mask_adapt",
+    "--",
+    "--backbone", "baselabs/groundhog-1",
+    "--teacher-mask-mode", "block_nc",
+    "--student-mask-mode", "suffix_nc",
+    "--steps", "400",
+    "--batch-size", "4",
+    "--lr", "1e-4",
+    "--brier-weight", "1.0"
+  ],
+  "allow_gce_overflow": false,
+  "dry_run": true
+}

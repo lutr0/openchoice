@@ -1,0 +1,19 @@
+{
+  "job_id": "oc-v2-gate-e0",
+  "attempt_id": "a1",
+  "owner_account": "you@example.com",
+  "allowed_providers": ["colab"],
+  "gpu_preferences": ["L4", "A100", "G4"],
+  "min_vram_gib": 20.0,
+  "min_ram_gib": 24.0,
+  "min_disk_gib": 60.0,
+  "max_cu": 20.0,
+  "max_usd": 0.0,
+  "max_hours": 3.0,
+  "max_cu_per_hour": 15.0,
+  "checkpoint_uri": "/content/drive/MyDrive/openchoice-runs/oc-v2-gate-e0",
+  "script_path": "scripts/colab_train_runner.py",
+  "script_args": ["--mode", "e0", "--", "--suite", "aa_replica"],
+  "allow_gce_overflow": false,
+  "dry_run": true
+}

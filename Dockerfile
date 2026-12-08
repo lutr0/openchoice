@@ -16,6 +16,7 @@ ARG BUILD_JOBS=4
 RUN apt-get update && apt-get install -y --no-install-recommends git build-essential ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 COPY scripts/build_llamacpp.sh scripts/build_llamacpp.sh
+COPY patches/gemma4-dense-only.patch patches/gemma4-dense-only.patch
 COPY openchoice/llamacpp_bridge.cpp openchoice/llamacpp_bridge.cpp
 # Compile portable backends, including a baseline, and choose CPU features at runtime.
 RUN PORTABLE=1 BUILD_JOBS=${BUILD_JOBS} nice -n 10 bash scripts/build_llamacpp.sh cpu \
@@ -32,11 +33,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 libstd
     && mkdir /models && chown openchoice:openchoice /models
 COPY --from=dependencies /app/.venv /app/.venv
 COPY --from=build /runtime /app/.runtime
-COPY openchoice/__init__.py openchoice/server.py openchoice/llamacpp.py openchoice/native.py openchoice/inference.py openchoice/integrity.py openchoice/llamacpp_bridge.cpp /app/openchoice/
+COPY openchoice/__init__.py openchoice/calibration.py openchoice/gguf_meta.py openchoice/inference.py openchoice/integrity.py openchoice/llamacpp.py openchoice/llamacpp_bridge.cpp openchoice/native.py openchoice/plan.py openchoice/qev_prompt.py openchoice/readout.py openchoice/server.py openchoice/views.py /app/openchoice/
 COPY LICENSE NOTICE /app/
 COPY --chmod=755 scripts/container-entrypoint.sh /usr/local/bin/openchoice
 LABEL org.opencontainers.image.source="https://github.com/lutr0/openchoice" \
-      org.opencontainers.image.description="OpenChoice-9B CPU decision server (model weights mounted separately)" \
+      org.opencontainers.image.description="OpenChoice v2 CPU decision server (model weights mounted separately)" \
       org.opencontainers.image.licenses="Apache-2.0"
 USER 10001:10001
 EXPOSE 8768

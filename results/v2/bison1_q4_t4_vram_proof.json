@@ -1,0 +1,25 @@
+{
+  "hf_repo": "baselabs/bison-1",
+  "arch": "gemma4",
+  "quantization": "Q4_K_M",
+  "n_ctx": 8192,
+  "n_ubatch": 4096,
+  "mask_mode": "auto_nc",
+  "symmetry": "fast2",
+  "before_mib": 0,
+  "chosen_gpu_layers": 20,
+  "chosen_kv_q8": true,
+  "longest_world_probe_vram_mib": 12551,
+  "longest_world_probe_ms": 11747.8,
+  "after_load_mib": 12531,
+  "after_eval_mib": 293,
+  "probes": [
+    {
+      "gpu_layers": 20,
+      "kv_q8": true,
+      "ok": true,
+      "vram_mib": 12551,
+      "longest_world_ms": 11747.8
+    }
+  ]
+}

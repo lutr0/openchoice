@@ -46,7 +46,8 @@ def require(condition, message):
 
 def validate(body, questions):
     require(
-        body["model"].startswith("openchoice-") and body["model"].endswith("-q4km"),
+        body["model"].startswith("openchoice-")
+        and (body["model"].endswith("-q4km") or body["model"].endswith("-q4_k_m")),
         "Response must identify the real local Q4_K_M model",
     )
     require(set(body["answers"]) == set(questions), "Answer IDs differ from request")

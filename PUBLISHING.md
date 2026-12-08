@@ -1,11 +1,18 @@
 # Publishing
 
-OpenChoice-9B 0.2.0 is published at:
+OpenChoice v2.0.0 is published at:
 
-- Source: https://github.com/lutr0/openchoice (single initial commit; the private training/research repository is not published)
+- Source, v2 runtime/vision/VRAM code, builders & verified benchmark receipts (`results/v2/`): https://github.com/lutr0/openchoice (`v2.0.0`)
+- Reproducible local v2 GGUF package builders (`MIT + Apache-2.0` upstream weights):
+  - `scripts/build_local_bison_ultra.py` (`OpenChoice v2 Ultra`, 19.12 GiB `Q4_K_M` + optional Gemma-4-31B `mmproj`)
+  - `scripts/build_local_groundhog_pro.py` (`OpenChoice v2 Pro`, 16.54 GiB `Q4_K_M` + optional Gemma-4-26B `mmproj`)
+  - `scripts/export_local_compact_v2.py` (`OpenChoice v2 Compact`, 5.99 GiB `Q4_K_M` + optional Qwen3.5-9B `mmproj`)
+
+Historical OpenChoice-9B 0.2.0 artifacts remain available at:
+
+- Source tag: https://github.com/lutr0/openchoice/releases/tag/v0.2.0
 - Model package: https://huggingface.co/lutr0/OpenChoice-9B
 - CPU container: `ghcr.io/lutr0/openchoice:0.2.0-cpu` (linux/amd64 and linux/arm64)
-- Release and launch video: https://github.com/lutr0/openchoice/releases/tag/v0.2.0
 
 The steps below are the maintainer procedure for future releases.
 
