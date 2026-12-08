@@ -10,7 +10,7 @@ All measured scores below are on the **frozen legacy `JevBench-231` public v1.2 
 
 | Package / Variant | Upstream Base & License | Footprint (GGUF) | Hardware Profile | Legacy `JevBench-231` (`bb05a33`) | Receipt |
 |---|---|---|---|---:|---|
-| **`OpenChoice v2 Ultra`** *(builder-only)* | `baselabs/bison-1` (60L Gemma-4-31B dense; MIT + Apache-2.0) | `19.12 GiB` `Q4_K_M` (`Q8_0` IO) | 24+ GB GPU or 32+ GB CPU RAM | **`95.24%` (`220/231` `fast2`)** / **`94.37%` (`218/231` `none`)** | [summary](results/v2/bison1_q4_auto_nc_merged_231_summary.json), [ledger](results/v2/bison1_q4_auto_nc_231_merged_ledger.jsonl) |
+| **`OpenChoice v2 Ultra`** ([HF](https://huggingface.co/Lutr0/OpenChoice-v2-Ultra-31B-GGUF)) | `baselabs/bison-1` (60L Gemma-4-31B dense; MIT + Apache-2.0) | `19.12 GiB` `Q4_K_M` (`Q8_0` IO) + `1.12 GiB` `mmproj` | 24+ GB GPU or 32+ GB CPU RAM | **`95.24%` (`220/231` `fast2`)** / **`94.37%` (`218/231` `none`)** | [summary](results/v2/bison1_q4_auto_nc_merged_231_summary.json), [ledger](results/v2/bison1_q4_auto_nc_231_merged_ledger.jsonl) |
 | **`OpenChoice v2 Pro`** ([HF](https://huggingface.co/Lutr0/OpenChoice-v2-Pro-26B-A4B-GGUF)) | `baselabs/groundhog-1` (30L Gemma-4-26B-A4B MoE; MIT + Apache-2.0) | `16.54 GiB` `Q4_K_M` + `1.11 GiB` `mmproj` (`25.75 GiB` `Q8_0`) | CPU (24–32 GB RAM) or **`< 4 GiB` VRAM GPU** (`--cpu-moe vram4g`: live `4,075 MiB = 3.98 GiB` in `Q8_0`, est. `2,385 MiB = 2.33 GiB` in `Q4_K_M`) | **`91.34%` (`211/231` `Q8_0` `auto_nc+fast2`)** / **`90.48%` (`209/231` `Q4_K_M` CPU)** | [Q8 replay](results/v2/groundhog1_q8_cuda_auto_nc_replay.json), [Q4 CPU](results/v2/groundhog1_q4_cpu_jevbench231_receipt.json) |
 | **`OpenChoice v2 Compact`** ([HF](https://huggingface.co/Lutr0/OpenChoice-v2-Compact-9B-GGUF)) | `baselabs/elephant-1` (Qwen3.5-9B; MIT + Apache-2.0) + Path A LoRA (synthetic, Apache-2.0) | `5.99 GiB` `Q4_K_M` + `876 MiB` `mmproj` | 16 GB CPU-only laptop (`7.49 GiB` peak RSS) | **`87.45%` (`202/231` `Q4_K_M` CPU)** / `90.04%` (`208/231` LLM.int8 `block_nc`) | [Q4 CPU](results/v2/compact_v2_q4_cpu_jevbench231_receipt.json), [2×2 matrix](results/v2/compact_v2_path_a_block_nc_receipt.json) |
 | **`Qwen4-35B-A3B`** *(zero-shot base)* | `Qwen/Qwen4-35B-A3B` (`ggml-org` GGUF; Apache-2.0) | `30.63 GiB` `Q4_K_M` + `586 MiB` `mmproj` | CPU (32 GB RAM) or **`< 4 GiB` VRAM GPU** (live **`3,863 MiB = 3.77 GiB`** text VRAM under `--cpu-moe vram4g`) | **`86.15%` (`199/231` `Q4_K_M` CPU, zero-shot)** | [Q4 CPU](results/v2/qwen4_35b_q4_cpu_jevbench231_receipt.json), [VRAM proof](results/v2/qwen4_35b_q4_cuda_vram4g_proof.json) |
@@ -29,7 +29,7 @@ All measured scores below are on the **frozen legacy `JevBench-231` public v1.2 
 
 - **Exact-Logit Runtime ABI v2 (`openchoice/llamacpp_bridge.cpp` + `patches/gemma4-dense-only.patch`):** Pins `llama.cpp` `56354d960f6da37d0de1d52f3cc5254b24298423`, adds opt-in Gemma-4 dense-layer non-causal masking (`gemma4.attention.non_causal_dense=true`), supports `auto_nc` (`block_nc` up to `n_ubatch` with seamless `suffix_nc` streaming above), `fast2`/`cyclic` test-time symmetry pooling, Q8_0 KV cache (`--kv-q8`), Choice `1–255`, Score `1–52` (categorical single-forward or independent), and up to `1,000` questions per request. Existing `openchoice-gguf-v1` packages (`lutr0/OpenChoice-9B`) continue to load cleanly.
 - **`< 4 GiB` Consumer GPU MoE Offload (`oc_open_v3 --cpu-moe vram4g`):** Pins routed MoE experts (+ PLE / token embeddings) to CPU RAM while running attention, shared experts, and output projection on CUDA Tensor Cores — verified live via `nvidia-smi` at **`3,863 MiB` (`3.77 GiB`)** on 30.63 GiB `Qwen4-35B-A3B Q4_K_M` and **`4,075 MiB` (`3.98 GiB`)** on 25.75 GiB `groundhog-1 Q8_0`.
-- **Native HTTP & Python Multimodal Vision (`POST /v1/systemone` `images`):** Optional `images` field accepting base64 PNG/JPEG/WEBP data URIs or `ImageInput` objects, processed through `libmtmd` + SHA-256-verified frozen `mmproj` projectors with embedding caching, `fast2` view pooling, media placeholder injection protection, pure-stdlib image bomb guards (`<= 8192 px`, `<= 16 MP`, `<= 8 MiB` per image, `16 MiB` multimodal body cap while text-only stays `2 MiB`), strict SSRF/local-path rejection, and `0700` temp file cleanup. Verified **12/12** live counterfactual pixel flips across Qwen3.5-9B, Gemma-4-26B-A4B, and Qwen4-35B-A3B ([RESULTS.md](RESULTS.md#multimodal-vision-verification-1212-live-counterfactual-proofs)).
+- **Native HTTP & Python Multimodal Vision (`POST /v1/systemone` `images`):** Optional `images` field accepting base64 PNG/JPEG/WEBP data URIs or `ImageInput` objects, processed through `libmtmd` + SHA-256-verified frozen `mmproj` projectors with embedding caching, `fast2` view pooling, media placeholder injection protection, pure-stdlib image bomb guards (`<= 8192 px`, `<= 16 MP`, `<= 8 MiB` per image, `16 MiB` multimodal body cap while text-only stays `2 MiB`), strict SSRF/local-path rejection, and `0700` temp file cleanup. Verified **16/16** live counterfactual pixel flips across Ultra (Gemma-4-31B), Pro (Gemma-4-26B-A4B), Compact (Qwen3.5-9B), and Qwen4-35B-A3B ([RESULTS.md](RESULTS.md#4-multimodal-vision-verification-1616-live-counterfactual-proofs)).
 - **Evaluation Harness, Ledger Replay & Colab-CU `gpugrab`:** Added `bench/` (immutable per-view logit ledgers, millisecond offline symmetry/calibration replay via `bench/replay_ledger.py`, parent-grouped sharding), `decision_training/` (Path A/B proper-loss trainers), `scripts/build_local_*.py` reproducible 1-command local builders, and `gpugrab/` (Colab Compute-Unit-first job orchestration with `allow_gce_overflow=false` by default).
 
 ---
@@ -48,36 +48,36 @@ cd openchoice
 bash scripts/build_llamacpp.sh cpu
 ```
 
-Download a prebuilt v2 package from Hugging Face (or build Ultra on demand):
+Download a prebuilt v2 package from Hugging Face (or rebuild locally via `scripts/build_local_*.py`):
 
 ```sh
-# Option A: OpenChoice v2 Compact (9B Q4_K_M + mmproj, 6.85 GiB; 16 GB CPU laptop)
-uv run hf download Lutr0/OpenChoice-v2-Compact-9B-GGUF --local-dir models/openchoice-v2-compact-Q4_K_M
+# Option A: OpenChoice v2 Ultra (31B dense Q4_K_M + mmproj, 20.24 GiB; 32+ GB RAM / 24+ GB GPU)
+uv run hf download Lutr0/OpenChoice-v2-Ultra-31B-GGUF --local-dir models/openchoice-v2-ultra-bison1-Q4_K_M
 
 # Option B: OpenChoice v2 Pro (26B-A4B MoE Q4_K_M + mmproj, 17.65 GiB; CPU or <4 GiB VRAM GPU)
 uv run hf download Lutr0/OpenChoice-v2-Pro-26B-A4B-GGUF --local-dir models/openchoice-v2-pro-groundhog1-Q4_K_M
 
-# Option C: Build OpenChoice v2 Ultra locally (baselabs/bison-1 31B dense Q4_K_M, 19.12 GiB; builder-only)
-uv run python scripts/build_local_bison_ultra.py --with-vision
+# Option C: OpenChoice v2 Compact (9B Q4_K_M + mmproj, 6.85 GiB; 16 GB CPU laptop)
+uv run hf download Lutr0/OpenChoice-v2-Compact-9B-GGUF --local-dir models/openchoice-v2-compact-Q4_K_M
 ```
 
 Serve locally:
 
 ```sh
-# Compact v2 on any 16 GB CPU-only laptop (text + multimodal HTTP /v1/systemone)
+# Ultra (32+ GB CPU or 24+ GB GPU)
 uv run python -m openchoice.server \
-  --model models/openchoice-v2-compact-Q4_K_M \
-  --gpu off --symmetry fast2 --threads 4 --port 8768
+  --model models/openchoice-v2-ultra-bison1-Q4_K_M \
+  --symmetry fast2 --max-context 8192 --kv-q8 --gpu auto --port 8768
 
 # Pro or Qwen4-35B-A3B under < 4 GiB consumer GPU VRAM (text)
 uv run python -m openchoice.server \
   --model models/openchoice-v2-pro-groundhog1-Q4_K_M \
   --gpu force --cpu-moe vram4g --kv-q8 --max-context 8192 --threads 4 --port 8768
 
-# Ultra (32+ GB CPU or 24+ GB GPU, after building locally)
+# Compact v2 on any 16 GB CPU-only laptop (text + multimodal HTTP /v1/systemone)
 uv run python -m openchoice.server \
-  --model models/openchoice-v2-ultra-bison1-Q4_K_M \
-  --symmetry fast2 --max-context 8192 --kv-q8 --gpu auto --port 8768
+  --model models/openchoice-v2-compact-Q4_K_M \
+  --gpu off --symmetry fast2 --threads 4 --port 8768
 ```
 
 ### 2. Send a Decision (Text or Multimodal Vision)

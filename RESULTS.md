@@ -71,17 +71,18 @@ Measured live via `nvidia-smi` on CUDA with `oc_open_v3 --cpu-moe vram4g` (`n_ct
 | `OpenChoice v2 Pro` (`groundhog-1 Q8_0`) | `25.75 GiB` | **`4,075 MiB` (`3.98 GiB`**, `4.27 GB` dec.) | **YES** (`21 MiB` headroom) | Tight margin at `Q8_0`; `Q4_K_M` (`16.54 GiB`) estimated at `2,385 MiB` (`2.33 GiB`). | [VRAM proof](results/v2/groundhog1_q8_vram4g_proof.json) |
 | `OpenChoice v2 Ultra` (`bison-1 Q4_K_M`, dense) | `19.12 GiB` | `12,551 MiB` (`12.26 GiB`, `gpu_layers=20`) | **NO** | Dense 31B model targets 24+ GB GPU or 32+ GB CPU RAM, not `< 4 GiB` `--cpu-moe`. | [VRAM proof](results/v2/bison1_q4_t4_vram_proof.json) |
 
-### 4. Multimodal Vision Verification (12/12 Live Counterfactual Proofs)
+### 4. Multimodal Vision Verification (16/16 Live Counterfactual Proofs)
 
 Live HTTP `POST /v1/systemone` tests ([scripts/verify_vision_e2e.py](scripts/verify_vision_e2e.py)) sending identical text prompts whose correct answer flips strictly on PNG pixels, executed on local CPU against SHA-256-verified frozen `mmproj` projectors:
 
-| Local Package | Architecture | Projector (`SHA-256` prefix) | Symmetry | Red / Blue / Green / Checkerboard `P(correct)` | Checkerboard Noul `P(true)` | Receipt |
+| Package | Architecture | Projector (`SHA-256` prefix) | Symmetry | Red / Blue / Green / Checkerboard `P(correct)` | Checkerboard Noul `P(true)` | Receipt |
 |---|---|---|---|---|---|---|
+| `Lutr0/OpenChoice-v2-Ultra-31B-GGUF` | Gemma-4-31B | `mmproj-F16.gguf` (`1.12 GiB`, `6edcca22...`) | `none` | `0.9999` / `0.9999` / `0.9999` / `1.0000` | `0.9955` | [HF serving-smoke.json](https://huggingface.co/Lutr0/OpenChoice-v2-Ultra-31B-GGUF/blob/5844e6fc0fe6eee595910ab3b98dfcc7b5fa380a/serving-smoke.json) |
+| `openchoice-v2-pro-groundhog1-Q4_K_M` | Gemma-4-26B-A4B | `mmproj-F16.gguf` (`1.11 GiB`, `418a6d87...`) | `none` | `1.0000` / `0.9999` / `0.9998` / `0.9999` | `0.9826` | [receipt](results/v2/vision_e2e_groundhog1_pro.json) |
 | `openchoice-v2-compact-Q4_K_M` | Qwen3.5-9B | `mmproj-F16.gguf` (`876 MiB`, `f70dc350...`) | `fast2` | `1.0000` / `0.9999` / `0.9999` / `0.9999` | `0.9443` | [receipt](results/v2/vision_e2e_compact_v2.json) |
-| `openchoice-v2-pro-groundhog1-Q4_K_M` | Gemma-4-26B-A4B | `mmproj-F16.gguf` (`1.14 GiB`, `418a6d87...`) | `none` | `1.0000` / `0.9999` / `0.9998` / `0.9999` | `0.9826` | [receipt](results/v2/vision_e2e_groundhog1_pro.json) |
 | `qwen4-35b-a3b-Q4_K_M` | Qwen4-35B-A3B | `mmproj-Qwen4-35B-A3B-Q8_0.gguf` (`586 MiB`, `a9a7a9f7...`) | `none` | `1.0000` / `0.9447` / `1.0000` / `1.0000` | `0.9353` | [receipt](results/v2/vision_e2e_qwen4_35b.json) |
 
-*Scope:* These 12/12 counterfactual cases verify end-to-end frozen-`mmproj` multimodal execution, API security guards, and pixel sensitivity across all three model architectures — they are not broad OCR or `ImageJevBench` accuracy claims. Live local HTTP verification for `openchoice-v2-compact-Q4_K_M` (`0.0` determinism diff, `billing_units=0`, `7.36 GiB` peak RSS) is recorded in [local_server_verify_compact_v2.json](results/v2/local_server_verify_compact_v2.json).
+*Scope:* These 16/16 counterfactual cases verify end-to-end frozen-`mmproj` multimodal execution, API security guards, and pixel sensitivity across all four packages and model families — they are not broad OCR or `ImageJevBench` accuracy claims. Live local HTTP verification for `openchoice-v2-compact-Q4_K_M` (`0.0` determinism diff, `billing_units=0`, `7.36 GiB` peak RSS) is recorded in [local_server_verify_compact_v2.json](results/v2/local_server_verify_compact_v2.json).
 
 ---
 
