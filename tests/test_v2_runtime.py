@@ -683,6 +683,32 @@ class BridgeTests(unittest.TestCase):
         self.assertIn("OC_GEMMA4_NON_CAUSAL_DENSE", text)
         self.assertIn("LLAMA_NON_CAUSAL_TYPE_DENSE_ONLY", text)
 
+    def test_auto_nc_falls_back_to_causal_suffix_when_suffix_exceeds_ubatch(self):
+        from openchoice.llamacpp import LlamaCppEngine, RuntimeConfig, _Branch
+
+        calls = []
+
+        class FakeRuntime:
+            def prefix(self, tokens, *, causal):
+                calls.append(("prefix", len(tokens), causal))
+
+            def fork_eval(self, suffixes, answers, *, causal):
+                calls.append(("fork", [len(s) for s in suffixes], causal))
+                return ([[0.5, -0.5] for _ in suffixes], [1.0 for _ in suffixes])
+
+        eng = object.__new__(LlamaCppEngine)
+        eng.mask_mode = "auto_nc"
+        eng.config = RuntimeConfig(n_ctx=256, n_ubatch=16, n_seq_max=4, kv_q8=False)
+        eng._tokenize = lambda branches: ([[1] * 10 + [2] * 30], 10)
+        eng._answer_ids = lambda branch, cache: [1, 2]
+        outputs, log_z = [None], [None]
+        eng._v2_group(
+            FakeRuntime(), [_Branch("h", "t", ("a", "b"))], {}, None, [0], outputs, log_z
+        )
+        # Prefix (10 <= 16) stays non-causal; suffix (30 > 16) falls back to causal streaming.
+        self.assertEqual(calls, [("prefix", 10, False), ("fork", [30], True)])
+        self.assertEqual(outputs[0], [0.5, -0.5])
+
 
 @unittest.skipUnless(os.environ.get("OC_TEST_GGUF") and (RUNTIME / "llamacpp-bridge-cpu.so").is_file(),
                      "set OC_TEST_GGUF to a small GGUF model to run real-decode checks")

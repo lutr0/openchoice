@@ -1112,9 +1112,10 @@ class LlamaCppEngine:
         answers = [self._answer_ids(branch, cache) for branch in branches]
         if self.mask_mode == "auto_nc":
             prefix_causal = boundary > config.n_ubatch
+            suffix_causal = any(len(seq) - boundary > config.n_ubatch for seq in sequences)
         else:
             prefix_causal = self.mask_mode != "block_nc"
-        suffix_causal = self.mask_mode == "causal"
+            suffix_causal = self.mask_mode == "causal"
         # Non-causal masks were trained with the split right after Evidence;
         # causal attention may share the exact LCP, wherever it ends.
         max_prefix = None if self.mask_mode == "causal" else boundary

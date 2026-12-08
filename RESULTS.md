@@ -84,6 +84,25 @@ Live HTTP `POST /v1/systemone` tests ([scripts/verify_vision_e2e.py](scripts/ver
 
 *Scope:* These 16/16 counterfactual cases verify end-to-end frozen-`mmproj` multimodal execution, API security guards, and pixel sensitivity across all four packages and model families — they are not broad OCR or `ImageJevBench` accuracy claims. Live local HTTP verification for `openchoice-v2-compact-Q4_K_M` (`0.0` determinism diff, `billing_units=0`, `7.36 GiB` peak RSS) is recorded in [local_server_verify_compact_v2.json](results/v2/local_server_verify_compact_v2.json).
 
+### 5. MMDM (`mmdm-v2`, 5,448 questions, Dec 2026)
+
+Evaluated with `mmdm-eval` against `shenjunhao/mmdm` @ `1551e88c3b5290d6c5d3fb4c01b0ec00c57cfe7e` (`mmdm.jsonl` SHA-256 `70fb1ba6a61406bbb25b3125e63c21f3e1fc2ac0dce5b57525ff1cbc0c61d2ed`, `--context-limit 32768 --service-overhead 1536 --option-cap 255`, `mask_mode=auto_nc`, `symmetry=none`, `kv_q8=false`, `n_ubatch=512`, `gpu_layers=999` on Colab T4 CUDA; includes 2-line upstream compatibility fix in `mmdm_eval/runner.py` for `source` stored as string on `1551e88c`). Published reference rows below come from the official Dec 1, 2026 `mmdm-benchmark.github.io` snapshot (and `mmdm-benchmark/mmdm#2` for `VisionJEV-v0.2-9B`).
+
+| System (MMDM `mmdm-v2`, 5,448 questions) | Format / Size | Coverage | Hard Single (`4,112`) | Hard Set (`633`) | Soft Brier (`703`, ↓) | Score MAE / NMAE (`663`, ↓) | Receipt / Source |
+|---|---|---:|---:|---:|---:|---|---|
+| **`OpenChoice v2 Compact`** (`4ca0ba74...`, 32K) | **9B `Q4_K_M` (`5.99 GiB`)** | `99.23%` (`5,406/5,448`, `0` HTTP errs, `42` `fixed_fields_exceed_budget`) | **`63.42%`** (`2,608/4,112`; `63.98%` valid) | **`23.70%`** (`150/633`; `23.92%` valid) | `0.2492` (`TV 0.4375`) | `0.8588` / `0.2193` | [summary](results/v2/mmdm_compact_v2_summary.json), [complete](results/v2/mmdm_compact_v2_complete.json) |
+| `VisionJEV-v0.2-9B` *(ref)* | 9B BF16 | `100.0%` | `63.40%` (`2,607/4,112`) | — | `0.1425` | — | Published (`mmdm#2`) |
+| `LightDecision-1 27B` *(ref #1)* | 27B | `100.0%` | `76.82%` | `35.86%` | `0.1152` | — | Published (`mmdm-v2`) |
+| `HeyGen Decision-1` *(ref)* | Hosted API | `100.0%` | `69.94%` | `23.22%` | `0.1224` | — | Published (`mmdm-v2`) |
+| `Jev 1.14.0` *(ref)* | Hosted API | `100.0%` | `67.17%` | `22.12%` | `0.1101` | — | Published (`mmdm-v2`) |
+| `Gemini Decision 1` *(ref)* | Hosted API | `~99.6%` | `65.34%` | `22.59%` | `0.1098` | — | Published (`mmdm-v2`) |
+| `Perplexity Decider-V1` *(ref)* | Hosted API | `100.0%` | `62.38%` | `21.48%` | `0.1555` | — | Published (`mmdm-v2`) |
+| `Microsoft Decision-1` *(ref)* | Hosted API | `100.0%` | `61.36%` | `21.96%` | `0.2795` | — | Published (`mmdm-v2`) |
+| `H2O-Lightning 4B` *(ref)* | 4B BF16 | `100.0%` | `58.29%` | `20.54%` | `0.3482` | — | Published (`mmdm-v2`) |
+| `Decisio-Gemma-4-12B` *(ref)* | 12B BF16 | `100.0%` | `57.71%` | `18.17%` | `0.1627` | — | Published (`mmdm-v2`) |
+
+*Honest caveats:* On `full_input` rows (`5,333/5,333` valid, zero truncation), Compact reached `64.20%` Hard Single (`52.05%` on `73` state-truncated rows; `42` oversized `>255`-option catalog rows exceeded the 32K pre-grouping budget and are counted wrong in `accuracy_all`). Strongest categories: `intent_routing 84.3%`, `evidence_validation 83.0%`, `tool_skill_selection 81.3%` (`71.8%` set), `code_database 80.3%`, `score_rubric 80.0%`, `deductive_reasoning 76.4%`, `world_knowledge 74.4%`, `policy_exception 72.5%`, `quantitative_temporal_reasoning 70.8%`. Soft-distribution Brier (`0.2492`) reflects uncalibrated `T=1.0` logits and remains a clear opportunity for post-GGUF temperature calibration. Official Benchmark Heaven submissions for sealed JevBench v1.8+ and Image JevBench v0.3.0 are open at [fstandhartinger/jevbench#252](https://github.com/fstandhartinger/jevbench/issues/252) and [#253](https://github.com/fstandhartinger/jevbench/issues/253).
+
 ---
 
 ## OpenChoice-9B v0.2.0 (historical release)
